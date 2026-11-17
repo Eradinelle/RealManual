@@ -5017,12 +5017,12 @@ TryActivateProfile(target, freshGameSession := false, refreshSameProfile := fals
 
         if outgoingHardwareState != "disconnected" {
             if !TryReadProfileClutch(&releasePercent) {
-                ShowToolTipMessage("profile switch blocked: clutch unreadable; exit NFSMW to switch safely")
+                ShowToolTipMessage("profile switch blocked: clutch unreadable; exit NFSMW to switch")
                 return false
             } ; end trusted clutch read
 
             if IsClutchPressed(releasePercent) {
-                ShowToolTipMessage("profile switch blocked: release the current clutch")
+                ShowToolTipMessage("profile switch blocked: release clutch first")
                 return false
             } ; end physical clutch gate
         } ; end disconnect-aware clutch gate
@@ -5045,10 +5045,6 @@ TryActivateProfile(target, freshGameSession := false, refreshSameProfile := fals
         } ; end same-profile option capture
 
         candidate := BuildProfileSwitchCandidate(target) ; validates all target hardware and settings before activation
-
-        if engineStalled && !candidate["enableStalling"] {
-            throw Error("target profile must have stalling enabled while the engine is off")
-        } ; end engine-off safety policy
 
         if target = "SimRig" {
             PrepareRigHotkeys(candidate)
