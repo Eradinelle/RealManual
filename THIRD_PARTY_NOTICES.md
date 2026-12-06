@@ -1,150 +1,75 @@
-RealManual includes or relies upon third-party software developed and
+# Third-Party Notices
 
-maintained independently from the RealManual project.
+RealManual includes or relies upon third-party software developed and maintained independently from the RealManual project.
 
+The use of third-party software does not imply endorsement of RealManual by its respective authors or maintainers. The licensing terms of each third-party component remain applicable to that component.
 
+## MW2005-HShifter
 
-The inclusion of third-party software does not imply endorsement of
+RealManual uses the maintained MW2005-HShifter fork as its native gear-selection interface for Need for Speed: Most Wanted (2005). The ASI receives direct gear-selection commands for reverse, neutral, and gears 1–7. RealManual itself implements the higher-level transmission, clutch, engine simulation, handbrake, synchronization, and input-management logic.
 
-RealManual by the respective authors or maintainers.
+- Original project: [x0reaxeax/MW2005-HShifter](https://github.com/x0reaxeax/MW2005-HShifter)
+- Original author: x0reaxeax
+- Maintained fork: [Eradinelle/MW2005-HShifter](https://github.com/Eradinelle/MW2005-HShifter)
+- Release for RealManual v1.4.0: [MW2005-HShifter v1.2](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2)
+- License: MIT License
 
+Copyright (c) 2025 x0reaxeax  
+Copyright (c) 2026 Eradinelle
 
+The compiled ASI is distributed through the maintained H-Shifter fork's releases and is not tracked in the RealManual source repository.
 
-\---
+The complete MIT license text is provided in [licenses/MW2005-HShifter-LICENSE.txt](licenses/MW2005-HShifter-LICENSE.txt).
 
+## MinHook
 
+MW2005-HShifter incorporates MinHook, the Minimalistic API Hooking Library for x64/x86. MinHook is a dependency of the native ASI, rather than a separate library loaded by the RealManual AutoHotkey script.
 
-MW2005-HShifter
+- Original project: [TsudaKageyu/minhook](https://github.com/TsudaKageyu/minhook)
+- Original author and maintainer: Tsuda Kageyu
+- License: BSD 2-Clause
 
-
-
-RealManual uses a modified build of MW2005-HShifter to provide direct
-
-H-pattern gear selection support and clutch support in Need for Speed: Most Wanted (2005).
-
-
-
-Original project:
-
-x0reaxeax/MW2005-HShifter
-
-Original author:
-
-x0reaxeax
-
-
-
-License:
-
-MIT License
-
-Copyright (c) 2025 x0reaxeax
-
-
-
-RealManual distributes a modified version maintained in:
-
-Eradinelle/MW2005-HShifter
-
-
-
-The complete license text is provided in:
-
-licenses/MW2005-HShifter-LICENSE.txt
-
-
-
-\---
-
-
-
-\## MinHook
-
-
-
-MW2005-HShifter incorporates MinHook, the Minimalistic API Hooking Library
-
-for x64/x86.
-
-
-
-Original project:
-
-TsudaKageyu/minhook
-
-Author:
-
-Tsuda Kageyu
-
-
-
-Copyright (C) 2009-2017 Tsuda Kageyu.
-
+Copyright (C) 2009-2017 Tsuda Kageyu.  
 All rights reserved.
 
+The complete license text and contributor attribution are provided in:
 
+- [licenses/MinHook-LICENSE.txt](licenses/MinHook-LICENSE.txt)
+- [licenses/MinHook-AUTHORS.txt](licenses/MinHook-AUTHORS.txt)
 
-MinHook is distributed under a BSD-style license.
+## Hacker Disassembler Engine
 
-The complete license text is provided in:
+MinHook contains portions derived from the Hacker Disassembler Engine (HDE), including Hacker Disassembler Engine 32 C and Hacker Disassembler Engine 64 C.
 
-licenses/MinHook-LICENSE.txt
-
-
-
-\---
-
-
-
-Hacker Disassembler Engine
-
-
-
-MinHook contains portions derived from the Hacker Disassembler Engine (HDE),
-
-including Hacker Disassembler Engine 32 C and Hacker Disassembler Engine 64 C.
-
-
-
-Copyright (c) 2008-2009, Vyacheslav Patkov.
-
+Copyright (c) 2008-2009, Vyacheslav Patkov.  
 All rights reserved.
 
+The applicable copyright notices, redistribution conditions, and disclaimers for both HDE components are included in [licenses/MinHook-LICENSE.txt](licenses/MinHook-LICENSE.txt). The maintained H-Shifter build targets Win32/x86.
 
+## External Software Dependencies
 
-The applicable Hacker Disassembler Engine copyright notices, redistribution
+RealManual relies on the following independently distributed software. These applications and drivers are obtained separately according to the installation instructions in [README.md](README.md).
 
-conditions, and disclaimers are included as part of the complete MinHook
+| Software | Role in the RealManual integration |
+| --- | --- |
+| AutoHotkey v2 | Executes RealManual and its supporting AutoHotkey utilities. |
+| Joystick Gremlin R16 | Hosts the controller profile templates and RealManual Python pedal-routing modules. |
+| vJoy | Provides the virtual joystick through which controller axes, buttons, and hat inputs are delivered to the game. |
+| HidHide | Controls physical controller visibility so that the game receives the intended virtual-controller inputs. |
+| ASI loader | Loads the maintained MW2005-HShifter plugin into the game process. |
 
-license file:
+These external programs retain their own licenses and copyright notices. RealManual's supporting scripts and profile templates are not distributions of the external programs themselves. Refer to each program's original distribution for its applicable license terms.
 
+## Need for Speed: Most Wanted
 
+Need for Speed: Most Wanted, and related names, trademarks, game content, and assets are the property of Electronic Arts Inc. and/or their respective rights holders.
 
-licenses/MinHook-LICENSE.txt
-
-
-
-\---
-
-
-
-Need for Speed: Most Wanted
-
-
-
-Need for Speed: Most Wanted, and related names, trademarks,
-
-game content, and assets are the property of Electronic Arts Inc. and/or
-
-their respective rights holders.
-
-
-
-RealManual is an unofficial community-created modification and is not
-
-affiliated with, authorized by, sponsored by, or endorsed by Electronic Arts.
-
-
+RealManual is an unofficial community-created modification and is not affiliated with, authorized by, sponsored by, or endorsed by Electronic Arts.
 
 No Electronic Arts game files are distributed as part of RealManual.
 
+## RealManual Licensing
+
+RealManual's own licensing terms are recorded in the root [LICENSE](LICENSE) file. A distribution copy is provided in [licenses/RealManual-LICENSE.txt](licenses/RealManual-LICENSE.txt).
+
+The RealManual license does not replace or override the separate licenses of the third-party software identified above.

@@ -1,11 +1,20 @@
 # RealManual runtime files
 startup_log.txt
+stats.txt
+
+# Archived development files
+/scripts/OLD/
 
 # Compiled dependency distributed through Releases
-scripts/MW2005-HShifter.asi
+/scripts/MW2005-HShifter.asi
 
 # External tools
 /Joystick.Gremlin.R16/
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
 
 # Windows
 Thumbs.db

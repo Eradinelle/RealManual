@@ -2,6 +2,150 @@
 
 All notable changes to RealManual are documented in this file.
 
+## [1.4.0] - 2026-12-05
+
+### Highlights
+
+- **Unified transmission control around the MW2005-HShifter direct-gear protocol.** SimRig H-pattern, sequential lever, paddles and Gamepad shifting now share direct gear commands instead of relying on NFSMW's native up/downshift inputs. Supports a configurable 5–7 forward gears and sequential reverse selection.
+- **Added accelerator-controlled reverse for both profiles** through scripted Joystick Gremlin/vJoy pedal routing. In reverse, the accelerator drives the car backwards and the physical brake requests a separate digital handbrake.
+- **Reworked engine simulation** around qualified first/reverse engagement and clutch cycles. Engine-off no longer forces permanent neutral: the transmission remains usable, driving pedals are inhibited, and handbrake resistance follows the engaged gear.
+- **Added a manual parking brake while the simulated engine is off**, separate from automatic in-gear braking, and revised ignition/restart requirements for H-pattern and sequential operation.
+- **Improved support for incomplete simulator rigs and optional inputs.** Missing clutch, H-pattern, lever, paddle, handbrake or ignition mappings disable the affected capabilities where possible rather than invalidating an otherwise usable profile.
+- **Replaced blocking gameplay key holds with scheduled output transactions**, added scan-local input caching, and moved statistics updates into memory with batched lifecycle persistence. Added an optional F11 process performance overlay.
+- **Standardized both controller profiles on Joystick Gremlin R16, vJoy and HidHide**, with two scripted Gremlin profile templates, their Python modules and setup utilities. The supported installation now uses physical controller inputs for RealManual and a single game-facing vJoy device, with documented calibration, signal routing and NFSMW bindings.
+
+### Added
+
+#### Direct transmission and reverse control
+
+- Added seventh-gear protocol support (`7`) to the AHK direct-gear map, reserved-key protection and manual synchronization. `MaxForwardGear` now accepts 5–7; actual seventh-gear operation requires a compatible MW2005-HShifter build and car. The physical H-pattern configuration still has six forward positions plus reverse.
+- Added sequential reverse below neutral for both SimRig and Gamepad. Maintains tracked reverse authority against the game's automatic first-gear fallback, with drive-input edge latching and clutch/deferred-shift guards.
+- Added `sequentialQueueStartGear` destination tracking for clutch-required shifting without clutch-to-neutral. Multiple requests while the clutch is held select a destination; release issues a single direct command if that destination differs from the original gear.
+- Added explicit H-pattern gear overrides and deferred paddle targets, allowing RealManual-controlled paddles and manual gear synchronization to retain authority while the physical selector remains stationary. A physical selector movement restores its authority.
+
+#### Scripted reverse-pedal routing and integration
+
+- Added `ReversePedalMode` under `[Profile.SimRig.Pedals]` and the new `[Profile.Gamepad.Pedals]` section. `0` retains conventional brake-controlled reverse; `1` requests accelerator-controlled reverse through Gremlin. SimRig realistic reverse requires independent throttle and brake axes.
+- Added `[ReversePedalSignals]` and the configurable `ReverseSignalKey` (F23), `ReverseClutchSignalKey` (F22), and `EngineOffSignalKey` (F21). Signals must be distinct F1–F24 keys without conflicting configured bindings.
+- Added three reverse routing states: Default, Reverse and ReverseClutch. Routing follows physical/virtual gear authority, participating clutch behavior and deferred sequential transactions.
+- Added the high-priority engine-off pedal gate, independent of reverse routing. F21 requests both virtual driving axes and the reverse-specific handbrake be released; keyboard hooks suppress physical configured driving keys during active engine-off gameplay. Analog inhibition requires the external feeder; the AHK script cannot acknowledge Gremlin output.
+- Added `RealManual_GremlinSimrig.py` and `RealManual_GremlinGamepad.py` for the Gremlin R16 runtime. Each owns vJoy Device 1 throttle (Y), brake/reverse (Z) and reverse handbrake (Button 30); engine-off takes priority over reverse-clutch, then reverse, then normal driving.
+- Added fresh physical-axis sampling through Gremlin's DILL backend and saved axis calibration, with configurable signed pedal endpoints in both modules. SimRig also supports splitting a centered combined-pedal axis for conventional reverse; independent pedals are required for accelerator-controlled reverse.
+- Added serialized event-driven and approximately 20 ms periodic routing updates that resample physical inputs and Windows signal-key levels instead of retaining pedal or reverse-signal latches. Immediate engine-off press handling inhibits both driving axes without waiting for an axis read; subsequent refreshes recover from missed events or reactivation when the backend reports current state.
+- Added operating-mode checks, validation of pedal bindings/calibration and signal assignments, best-effort independent release of all three virtual outputs after detectable input/output failures, and deduplicated fault/recovery diagnostics in Gremlin's User log.
+- Added scripted Gremlin XML profile templates `NFSMW SimRig Independent Pedals Scripted.xml` and `NFSMW Gamepad Scripted.xml`, retaining separate steering and ordinary native-button mappings. Templates require local device GUID/script-path configuration and isolation of competing input sources.
+- Added `RealManual_GremlinSignalSetup.ahk`, which pulses F23/F22/F21 in order for Gremlin keyboard capture, and `RealManual_SetHandbrake.ahk`, which temporarily acquires vJoy Device 1 and pulses Button 30 for NFSMW's controller handbrake binding.
+
+#### Engine simulation and parking brake
+
+- Added reverse to stall-eligible gears. Uses the accelerator in realistic reverse and the brake in conventional reverse to qualify driving input.
+- Added a directional automatic stall jerk (forward or reverse keyboard driving key) and status notification identifying the triggering condition, normalized clutch release and driving input.
+- Added a shared clutch-cycle qualification model for immediate first/reverse stalls, including a stall-only cycle when clutch requirement is enabled but clutch-to-neutral is disabled.
+- Added delayed low-driving-input qualification after adequate driving input in an eligible engagement, rather than starting a low-input timer for every first/reverse selection.
+- Added engine-off transmission operation: retain the completed engaged gear at shutdown and permit forward/neutral gear selection using the configured clutch rules; block new reverse selection, including manual reverse synchronization, while off.
+- Added separate engine-off parking-brake latch. Forced handbrake follows a completed non-neutral gear or uncertain gear/gate output; the independent manual parking request can be toggled using either configured regular handbrake source. Simultaneous pulls toggle only once.
+- Added independent handbrake input rearming, including a release requirement after successful restart. Clearing engine-off state also clears the manual parking latch.
+- Added a dedicated `Engine off` cursor tooltip while physical driving input is attempted with the engine off. It clears on input release, invalid input or lifecycle cleanup and does not introduce a separate polling timer.
+
+#### Gameplay output and input infrastructure
+
+- Added `RunGameplayTransaction()`, generation/owner tracking, `IsGameplayOutputAuthorized()`, `AssertGameplayOutputContext()` and `CancelGameplayTransaction()` to bind gameplay operations to their originating `speed.exe` PID/window and reject stale output authority.
+- Added deadline-driven key pulses through `BeginTimedPulse()`, `StartTimedPulseHold()`, `WatchGameplayPulse()` and `ReleaseTimedPulse()`. One pulse owns gameplay output; applicable handbrake/safety checks continue during the hold. Failed releases remain available for retry.
+- Added scheduled direct gear commands via `ScheduleGearToMod()`, with common gear commits and operation-specific completion callbacks for H-pattern, sequential, reverse maintenance, brake reset, manual synchronization, settings changes and engine transitions.
+- Added interrupted-output recovery (`RecoverInterruptedGear()` and associated completion helpers). Cancellation restores provisional selector history where applicable and reconciles uncertain gear output on a subsequent authorized scan.
+- Added `NewInputSnapshot()`, `ReadSnapshotInput()`, `IsInputSnapshotCurrent()` and `InvalidateInputSnapshots()` for scan-local cached input reads and explicit context invalidation. Direct callers can still request fresh input.
+
+#### Hardware capabilities and configuration
+
+- Added unified `BuildProfileCandidate()` for initial activation and profile changes, plus shared commit/snapshot logic. Validates effective capabilities after saved live options are restored.
+- Added optional input resolution and type-aware capability checks through `ReadOptionalProfileInput()` and `IsProfileInputAvailable()`. Missing optional clutch disables both clutch features and conventional reverse assist; missing ignition disables engine simulation; missing regular handbrake disables only that manual input.
+- Added independent validation of H-pattern and sequential capability. A usable lever pair or paddle pair is sufficient for sequential mode; an incomplete H-pattern can fall back to sequential and vice versa. At least one usable shift path is required for SimRig.
+- Added a shared `ParseInputBinding()` implementation for logical device aliases, numbered/default-slot joystick inputs and keyboard values. Separates syntax classification, role resolution, hardware availability, optional/required policy and diagnostic reporting.
+- Added `ExitWhenNFSCloses` in `[General]`. When enabled, exits after the tracked game closes; starting RealManual before a game does not cause immediate exit. The supplied INI enables it; the script's missing-setting fallback is off.
+
+#### Performance and diagnostics
+
+- Added `PerformanceDisplayButton` (F11 by default) and a process-performance overlay with total CPU percentage, logical-core-equivalent CPU percentage, working-set RAM and process I/O read/write rates. Uses Win32 process counters, samples once per second when enabled, and shows unavailable counters explicitly rather than treating them as zero.
+- Added complete statistics snapshot serialization/persistence (`BuildStatsSnapshot()` / `SaveStatsSnapshot()`), including changed-snapshot detection, temporary-file write and same-directory replacement. Retains the existing `stats.txt` format and active PID/session fields.
+- Added expanded startup diagnostics for available transmission paths, optional-input warnings, effective reverse/engine behavior and the mandatory external engine-off pedal gate.
+
+### Changed
+
+#### Transmission, clutch and gear authority
+
+- Replaced native sequential passthrough with a unified virtual destination/direct-output model in both profiles, regardless of clutch configuration. All four independent `RequireClutch` / `ClutchActsAsNeutral` combinations remain supported.
+- Reworked `TrySequentialShift()` and `HandleSequentialTransmission()` to bound selections, defer participating-clutch shifts, process a single destination on release, and retain incomplete release transactions for retry. No-clutch operation shifts immediately on a valid rearmed edge.
+- Changed `HandlePaddleSync()`-style observation into active `HandlePaddleShift()` processing. Paddles now honor clutch requirements, configured gear limits and authority rules, instead of observing native game shifts. Do not bind the same inputs to NFSMW native up/downshift actions.
+- Reworked H-pattern forward, neutral and reverse processing around separate physical-selector history, selected gear, completed output and alternative authority. Unknown/ambiguous input preserves the existing authority; failed/cancelled ordinary transitions can be retried. Initial physical neutral observation avoids unnecessary output.
+- Changed manual gear synchronization to use direct output and establish H-pattern overrides; clamps forward requests to the active gearbox limit. Manual/recovery synchronization does not count as ordinary driver shifting.
+- Changed Ctrl+F4 to cycle 5 → 6 → 7 → 5. Live clutch and gearbox-limit changes reconcile the proposed transmission state before committing settings; incompatible or unavailable requests are rejected.
+- Improved edge rearming for unreadable or simultaneous shift directions, physical lever/paddle conflicts, profile/mode changes, interrupted commands and engine restart.
+- Changed shifter-handbrake availability to require a usable sequential configuration, and prevent suppression of the sole shift path. Entering H-pattern requires a confirmed available physical neutral position.
+
+#### Reverse and brake-hold recovery
+
+- Changed reverse engagement/maintenance to use the relevant driving pedal and track completion of direct reverse commands. H-pattern manual reverse authority and confirmed clutch cycles can re-engage reverse without requiring an additional pedal edge.
+- Disable conventional Reverse Assist and sequential brake-hold recovery whenever `ReversePedalMode=1`; conventional mode retains these features where applicable.
+- Reworked brake-hold first-gear recovery around scheduled gear output, neutral preservation during clutch holds, deferred state cleanup and post-brake stall grace. A selected reverse gear is not reset to first by the brake-hold mechanism.
+- Consolidated release and cleanup for reverse routing signals and reverse assist, including cancellation, focus changes, reset, profile changes and application exit.
+
+#### Engine state and ignition
+
+- Replaced first-gear-only stall evaluation with first/reverse qualification based on completed gear output, clutch-cycle evidence, driver-shift qualification when the clutch is optional, and driving-input evidence. Deferred/ambiguous/uncertain gear states cannot qualify as completed engagement.
+- Changed shutdown to establish the external pedal gate before the optional directional effect, retain gear/clutch state, then commit the off state and automatic stall statistic. Cancelled provisional shutdown releases inhibition when appropriate.
+- Changed restart requirements to depend on **transmission mode**, not controller profile: H-pattern requires actual readable physical neutral before and after the blip; sequential may restart from any selected gear. Fully pressed clutch is required only when `RequireClutch=1`. Driving pedals need not be released; inhibition remains active through the neutral command and blip.
+- Restart establishes neutral and discards deferred selections, restores Default reverse routing, releases F21, then commits engine running. Failed restart leaves the engine off; shift and parking-brake inputs rearm on release.
+- Engine-off maintenance now allows transmission operation instead of periodically sending neutral. Automatic stalling, reverse assist and brake-hold reset are suspended while off. Reset and disabling simulation clear off-state braking and pedal inhibition.
+
+#### Input, profiles, lifecycle and validation
+
+- Changed profile activation to share candidate construction at startup/live switch/new game, including optional input disablement, hardware availability, normalized Gamepad definitions and validated runtime overrides.
+- Retained automatic VID/PID enumeration and profile selection from 1.3.0, with improved optional-handbrake arbitration, missing-role reporting and typed input validation. A VID/PID still does not uniquely identify identical devices.
+- Improved disconnect/relocation-aware profile switching, rollback and synthetic output cleanup. Switching is guarded against unresolved clutch/queued transactions and against abandoning an off engine for a profile without engine simulation.
+- Retained Gamepad analog calibration and hysteresis, with improved missing/unreadable optional input handling and release-to-rearm behavior.
+- Changed MainLoop into a transaction wrapper and `ProcessGameplayScan()`. Reuses scan-local readings and samples clutch/pedals according to active feature needs. Cancels stale gameplay output on focus/PID changes; retains adaptive polling and separate process monitoring.
+- Expanded cleanup of held gear, driving, handbrake and external signal keys on graceful exit/reload. Engine-off F21 remains held across pause/focus transitions until its owning off state ends.
+- Unified startup/profile validation, improved reserved protocol and signal collision checks, effective capability warnings, and dynamic hotkey registration handling. Missing optional hardware does not become an implicit released input during gameplay.
+
+#### Statistics, overlays and source organization
+
+- Changed shift, stall and manually recorded restart counters to in-memory updates instead of per-event writes. Deferred sequential selections may count on acceptance; immediate gear operations count on successful completion; maintenance/manual synchronization do not inflate shift counts.
+- Changed statistics initialization to one file read, with legacy INI-format support. Session finalization, graceful script exit/reload and explicit all-time reset save a complete changed snapshot. If reading/saving fails, preserves the previous file rather than overwriting it; one-time reset is cleared only after successful persistence.
+- Retains PID-based session/all-time ownership and reload resumption. **Trade-off:** abrupt termination can lose changes since the last successful save; per-event crash recovery is no longer provided.
+- Expanded activation-ordered overlay layout to support stopwatch, statistics and the performance panel together. Performance sampling stops when disabled and resets rate baselines after focus loss.
+- Reorganized the source into **31 numbered sections**, keeping startup order intact while grouping configuration/validation, utilities/overlays, output scheduling, transmission modes, reverse, handbrake, engine simulation and lifecycle logic. Updated the function/variable lookup and consolidated function globals at entry by subsystem.
+- Updated the INI and documentation for the current schema, physical-versus-virtual input ownership, supplied example IDs, required external routing, utilities and Gremlin templates. The supplied Gamepad example uses the physical DualShock 4 ID `VID_054C&PID_09CC`; verify the actual source controller's VID/PID rather than treating this as a universal default.
+
+#### Supported installation and release packaging
+
+- Made Joystick Gremlin R16, vJoy and HidHide required components of the supported setup for both profiles, regardless of reverse mode or engine simulation settings. RealManual and Gremlin read the physical controller; NFSMW receives the game-facing vJoy device and RealManual's keyboard outputs. This is an installation requirement, not an automatic middleware-presence check in the AHK script.
+- Consolidated the main script, INI and supporting scripts in a dedicated `RealManual/` folder, which can reside inside or outside the game directory. Standardized supporting-script filenames: `RealManual_DeviceIdentityProbe.ahk`, `RealManual_GremlinSignalSetup.ahk`, `RealManual_GremlinGamepad.py`, `RealManual_GremlinSimrig.py`, `RealManual_InputDetector.ahk` and `RealManual_SetHandbrake.ahk`.
+- Documented placing the supplied Gremlin XML templates beside the Gremlin executable, selecting local Python paths, rebinding device GUIDs, and verifying exclusive virtual-output ownership. The XML files remain templates requiring local configuration.
+- Separated installation and release of the maintained MW2005-HShifter fork from RealManual. Obtain a compatible ASI from the fork's own releases and install it in the game's ASI-loading directory (normally `scripts/`); the RealManual folder does not contain the ASI.
+
+### Removed
+
+- `[GameKeys] ShiftUpKey` and `ShiftDownKey`, native sequential passthrough and native keyboard/paddle shift synchronization. The fixed direct gear protocol now handles all RealManual-managed gear output.
+- `QueuedShiftDelayMs` and repeated native sequential key-output chains. Deferred requests now resolve to one direct destination command on release.
+- `NeutralResendMs` and periodic forced-neutral engine-off keepalive. Gear selection remains available in the off state.
+- `RealManualControlsHandbrake` from both profiles. Configured regular physical handbrake inputs are owned by RealManual; leave an optional input blank to disable it. The dedicated Gremlin reverse handbrake remains separate.
+- Blocking gameplay key-hold helpers and associated synchronous commit assumptions, replaced by timed pulses/completion callbacks.
+- Per-event `stats.txt` writes, replaced by batched lifecycle persistence.
+- Duplicated startup/profile-switch parsing and legacy binding-resolution paths superseded by shared profile/binding infrastructure.
+- Obsolete README/INI instructions to bind native paddles for synchronization or enable native handbrake alongside RealManual. Removed native-controller-only installation alternatives from the supported setup; both profiles now use the required scripted middleware. F11 now toggles the performance overlay.
+
+### Known limitations / migration notes
+
+- Install a compatible ASI separately from the [maintained MW2005-HShifter fork](https://github.com/Eradinelle/MW2005-HShifter) and leave the fixed direct gear protocol free of conflicting bindings. Seventh gear requires support in both the ASI and the vehicle. The script does not read back actual NFSMW gear, RPM, speed or torque.
+- Both profiles require the configured middleware and the matching active Gremlin Python module. Full analog engine-off inhibition needs a correctly configured F21 listener even when `ReversePedalMode=0`; accelerator-controlled reverse also requires the vJoy Button 30 game binding. Reverse braking is digital handbrake braking. Stop gameplay and correct the input routing if the required middleware is unavailable.
+- Place the Gremlin XML templates in the Gremlin installation directory. Their saved absolute Python paths and controller GUIDs still require local reassignment; placing an XML beside Gremlin does not automatically repair those paths. Remove/disable competing wheel mappings from the Gamepad profile and ensure only the intended Python module owns the virtual driving axes and Button 30. See the README for setup and path recovery.
+- RealManual profile switching does not switch Gremlin profiles or NFSMW's chosen controller. Close the game, isolate the intended physical source controller and expose only the intended vJoy driving device to NFSMW, activate the matching Gremlin profile, and relaunch. With `ExitWhenNFSCloses=1`, start RealManual again before the new session.
+- Pedal-routing recovery depends on the state reported by Gremlin/DILL and Windows, active Gremlin callbacks, and vJoy write access. The modules cannot guarantee neutral virtual outputs if Gremlin stops or loses access to vJoy. Verify activation/reactivation and signal recovery on the actual Windows installation; other Gremlin versions/forks are not automatically compatible.
+- Automatic discovery still cannot distinguish identical VID/PID models. Virtual driving can remove native wheel force feedback. Other hardware/driver combinations require independent testing.
+- Performance improvements are architectural; no specific CPU, latency or physical SSD write reduction is claimed without measurement. Statistics are intentionally batched and may be lost on abrupt termination.
+
+---
+
 ## [1.3.0] - 2026-10-23
 
 ### Highlights
