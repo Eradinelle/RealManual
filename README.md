@@ -1,5 +1,7 @@
 # RealManual
 
+[![Discord](https://img.shields.io/badge/Join_Discord_Server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/yvVVM8VQu8)
+
 **RealManual** is an AutoHotkey v2 transmission and controller-input bridge for **Need for Speed: Most Wanted (2005)**. Together with [MW2005-HShifter](https://github.com/Eradinelle/MW2005-HShifter), it adds direct H-pattern and sequential shifting, paddle shifting, clutch simulation, optional realistic reverse-pedal routing, simulated engine stalling and ignition, handbrake/parking-brake behavior, gear synchronization, statistics, a stopwatch, and configurable utilities.
 
 **Version:** 1.4.0  
