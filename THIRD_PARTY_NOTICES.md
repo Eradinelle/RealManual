@@ -17,7 +17,7 @@ RealManual uses the maintained MW2005-HShifter fork as its native gear-selection
 Copyright (c) 2025 x0reaxeax  
 Copyright (c) 2026 Eradinelle
 
-The compiled ASI is distributed through the maintained H-Shifter fork's releases and is not tracked in the RealManual source repository.
+The RealManual v1.4.0 downloadable release ZIP bundles the compiled MW2005-HShifter v1.2 ASI and its applicable license and attribution notices. The same ASI is independently distributed through the maintained H-Shifter fork's releases. The binary is not tracked in the RealManual source repository and is not included in GitHub-generated source archives.
 
 The complete MIT license text is provided in [licenses/MW2005-HShifter-LICENSE.txt](licenses/MW2005-HShifter-LICENSE.txt).
 

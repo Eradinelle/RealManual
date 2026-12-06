@@ -24,7 +24,7 @@ For the complete release history, see [CHANGELOG.md](CHANGELOG.md).
 | --- | --- |
 | Windows 10 or 11 and [AutoHotkey v2](https://www.autohotkey.com/) | Run RealManual and its AHK utilities; use the 64-bit interpreter for `RealManual_SetHandbrake.ahk`. |
 | **Need for Speed: Most Wanted (2005), v1.3 Black Edition**, with a functioning ASI loader | Target game and native mod loading. |
-| [MW2005-HShifter v1.2 — maintained fork](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2) | Direct gear commands. Install the ASI separately from the fork's own release; its release cycle is independent of RealManual. |
+| [MW2005-HShifter v1.2 — maintained fork](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2) | Direct gear commands. The RealManual v1.4.0 release ZIP includes the compatible v1.2 ASI; only source checkouts or GitHub-generated source archives require a separate download. H-Shifter has an independent release cycle. |
 | [Joystick Gremlin R16.2](https://github.com/WhiteMagic/JoystickGremlin/releases/tag/Release_16) | Runs the XML profile and Python pedal-routing module; feeds the game-facing virtual device. |
 | [vJoy](https://github.com/jshafer817/vJoy/releases) | Provides the virtual driving controller; Recommended version: 2.1.9.1. |
 | [HidHide](https://github.com/nefarius/HidHide) | Prevents NFSMW from reading the physical source devices and bypassing the scripted pedal gate. |
@@ -94,8 +94,8 @@ Do not run two Gremlin profiles/feeders that write to the same vJoy device. The 
 ## Installation and included files
 
 1. Install all required software listed above, including HidHide, vJoy and Joystick Gremlin.
-2. Install the ASI loader and download MW2005-HShifter separately from the [maintained fork's v1.2 release](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2). Place `MW2005-HShifter.asi` directly in NFSMW's `scripts/` directory and verify it loads exactly once. H-Shifter is maintained and released separately in that repository; its ASI is not included in RealManual.
-3. Place the `RealManual/` folder inside NFSMW's `scripts/` directory, alongside `MW2005-HShifter.asi`. Keep `RealManual.ahk` and `RealManual.ini` together at the root of the `RealManual/` folder, and preserve the `Gremlin/`, `Gremlin/Profiles/` and `Utility/` subdirectories. If installing from the GitHub source repository instead of a packaged release, copy the contents of the repository's `scripts/` directory into the game's `scripts/RealManual/` directory, retaining the same internal structure. Copy the two XML templates from `RealManual/Gremlin/Profiles/` into the Joystick Gremlin installation directory, leaving the original templates in place. After opening the appropriate template in Gremlin, attach its matching Python module from `RealManual/Gremlin/`. Example layout:
+2. Install a compatible ASI loader. Download `RealManual-v1.4.0.zip` from the [RealManual v1.4.0 release](https://github.com/Eradinelle/RealManual/releases/tag/v1.4.0), not GitHub's automatically generated source archives. The release ZIP includes the tested-compatible MW2005-HShifter v1.2 ASI. With the game closed, merge the ZIP's `scripts/` directory into the NFSMW installation directory, preserving its contents. Replace an older copy of `MW2005-HShifter.asi` if present and ensure the ASI loads exactly once. Keep the included README, changelog and license notices with the distribution. If installing from source instead, obtain the ASI from the [maintained fork's v1.2 release](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2) and place it directly in the game's `scripts/` directory.
+3. Confirm the `RealManual/` folder is inside NFSMW's `scripts/` directory, alongside `MW2005-HShifter.asi`. Keep `RealManual.ahk` and `RealManual.ini` together at the root of the `RealManual/` folder, and preserve the `Gremlin/`, `Gremlin/Profiles/` and `Utility/` subdirectories. If installing from the GitHub source repository instead of a packaged release, copy the contents of the repository's `scripts/` directory into the game's `scripts/RealManual/` directory, retaining the same internal structure. Copy the two XML templates from `RealManual/Gremlin/Profiles/` into the Joystick Gremlin installation directory, leaving the original templates in place. After opening the appropriate template in Gremlin, attach its matching Python module from `RealManual/Gremlin/`. Example layout:
 
    ```text
    Need for Speed Most Wanted/
@@ -747,12 +747,12 @@ If a controller appears in `joy.cpl` but its Test tab is blank, or only one Wind
 
 ## Credits, third-party software and license
 
-- **MW2005-HShifter:** originally by **x0reaxeax**; [RealManual-maintained fork](https://github.com/Eradinelle/MW2005-HShifter). The H-shifter build incorporates MinHook and Hacker Disassembler Engine components; consult the repository's `THIRD_PARTY_NOTICES.md` and license files.
+- **MW2005-HShifter:** originally by **x0reaxeax**; [RealManual-maintained fork](https://github.com/Eradinelle/MW2005-HShifter). The release ZIP includes the maintained v1.2 ASI, which incorporates MinHook and Hacker Disassembler Engine components; consult [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the included license files.
 - [AutoHotkey](https://www.autohotkey.com/) — scripting runtime.
 - [Joystick Gremlin](https://whitemagic.github.io/JoystickGremlin/) and [vJoy](https://github.com/jshafer817/vJoy) — virtual joystick mapping and scripted pedal routing for SimRig and Gamepad.
 - [HidHide](https://github.com/nefarius/HidHide) — required HID visibility filter for the supported controller architecture.
 - **Logitech Gaming Software** — wheel driver and configuration utility for the G29 example.
 
-These external applications/drivers are separately maintained and licensed; RealManual does **not** bundle or replace them. The supplied XML profiles and Python scripts configure/interoperate with Gremlin and vJoy; they do not install the drivers or the Gremlin runtime.
+Apart from the bundled MW2005-HShifter v1.2 ASI and its incorporated components, these external applications/drivers are separately maintained and licensed; RealManual does **not** bundle or replace them. The supplied XML profiles and Python scripts configure/interoperate with Gremlin and vJoy; they do not install the drivers or the Gremlin runtime.
 
 RealManual is distributed under the **MIT License**; see [LICENSE](LICENSE) for the current repository license and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency attribution. RealManual is an unofficial community project and is not affiliated with, authorized by, or endorsed by Electronic Arts.
