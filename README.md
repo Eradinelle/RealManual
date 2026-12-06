@@ -14,6 +14,8 @@ The included mappings are based on a Logitech G29 with separate pedals, an optio
 
 For the complete release history, see [CHANGELOG.md](CHANGELOG.md).
 
+Video demo - https://www.youtube.com/watch?v=2iydaTHMdtE
+
 ---
 
 ## Requirements and software setup
