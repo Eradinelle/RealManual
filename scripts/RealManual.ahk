@@ -420,7 +420,7 @@
 #SingleInstance Force
 #UseHook true
 appName := "RealManual"
-appVersion := "1.4.0"
+appVersion := "1.4.1"
 SendMode "Event"
 configFile := A_ScriptDir "\RealManual.ini"
 SetKeyDelay 0, 0
@@ -823,7 +823,7 @@ if activeProfileName = "SimRig" {
         }
     }
     if ignitionButton != "" && !ignitionRegistered {
-        profileResolutionWarnings.Push("ignition shortcut registration failed; engine simulation disabled")
+        profileResolutionWarnings.Push("ignition shortcut registration failed; ignition and automatic stalling disabled")
         resolvedInputBindings[ConfigRuleKey("Profile.SimRig.Hotkeys", "IgnitionButton")] := ""
         ignitionButton := ""
         enableStalling := false
@@ -950,8 +950,7 @@ ReadText(section, key, fallback := "") {
 ; ==========================================================================================================================================================
 ; TryParseConfigBool(rawValue, &parsedValue)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Accepts only 0 or 1 after trimming whitespace. Writes the Boolean result by reference and reports whether parsing
-; succeeded.
+; Accepts only 0 or 1 after trimming whitespace. Writes the Boolean result by reference and reports whether parsing succeeded.
 ; ==========================================================================================================================================================
 TryParseConfigBool(rawValue, &parsedValue) {
     rawValue := Trim(rawValue)
@@ -1013,8 +1012,7 @@ ReadBool(section, key, fallback) {
 ; ==========================================================================================================================================================
 ; ReadInt(section, key, fallback)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads a shared integer option, applying its registered numeric range. Missing rules, invalid values and out-of-range
-; values use the supplied fallback.
+; Reads a shared integer option, applying its registered numeric range. Missing rules, invalid values and out-of-range values use the supplied fallback.
 ; ==========================================================================================================================================================
 ReadInt(section, key, fallback) {
     global numericConfigRules
@@ -1047,8 +1045,7 @@ ReadInt(section, key, fallback) {
 ; ==========================================================================================================================================================
 ; ReadProfileBoolean(section, key, fallback)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Strict profile Boolean reader: missing values use the supplied default; malformed values throw a configuration
-; error.
+; Strict profile Boolean reader: missing values use the supplied default; malformed values throw a configuration error.
 ; ==========================================================================================================================================================
 ReadProfileBoolean(section, key, fallback) {
     raw := ReadConfigValue(section, key, fallback ? "1" : "0")
@@ -1064,8 +1061,7 @@ ReadProfileBoolean(section, key, fallback) {
 ; ==========================================================================================================================================================
 ; ReadProfileInteger(section, key, fallback)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Strict profile integer reader: applies the registered numeric rule, uses the supplied default for missing values and
-; throws for invalid syntax/range.
+; Strict profile integer reader: applies the registered numeric rule, uses the supplied default for missing values and throws for invalid syntax/range.
 ; ==========================================================================================================================================================
 ReadProfileInteger(section, key, fallback) {
     global numericConfigRules
@@ -1131,8 +1127,7 @@ ReadPreferredStartupProfile() {
 ; ==========================================================================================================================================================
 ; EnumerateJoystickDevices()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Enumerates responding legacy joystick slots and their WinMM vendor/product IDs. Returns an array of live device
-; identities.
+; Enumerates responding legacy joystick slots and their WinMM vendor/product IDs. Returns an array of live device identities.
 ; ==========================================================================================================================================================
 EnumerateJoystickDevices() {
     devices := []
@@ -1190,8 +1185,8 @@ EnumerateJoystickDevices() {
 ; ==========================================================================================================================================================
 ; ResolveConfiguredJoystickRoles(&warnings)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Builds a fresh role-to-slot map using automatic VID/PID matching or configured manual slots. Excludes unavailable,
-; ambiguous and colliding roles; collects diagnostics by reference.
+; Builds a fresh role-to-slot map using automatic VID/PID matching or configured manual slots. Excludes unavailable, ambiguous and colliding roles; 
+; collects diagnostics by reference.
 ; ==========================================================================================================================================================
 ResolveConfiguredJoystickRoles(&warnings) {
     global autoEnumerateDevices
@@ -1297,8 +1292,7 @@ ResolveConfiguredJoystickRoles(&warnings) {
 ; SelectStartupProfile(preferredProfile, roles, warnings, &selectionReason)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Chooses the effective startup profile from the resolved primary controllers. Manual mode follows the preference;
-; auto mode selects the sole primary controller or uses the preference when both are present. Rejects invalid or
-; ambiguous primary identities.
+; auto mode selects the sole primary controller or uses the preference when both are present. Rejects invalid or ambiguous primary identities.
 ; ==========================================================================================================================================================
 SelectStartupProfile(preferredProfile, roles, warnings, &selectionReason) {
     global autoEnumerateDevices
@@ -1441,8 +1435,7 @@ ReadInputBinding(section, key, fallback := "") {
 ; ==========================================================================================================================================================
 ; TryGetInputState(inputName, &value)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads a configured keyboard or joystick input into a by-reference value. Returns false for blank, empty-result or
-; failed reads.
+; Reads a configured keyboard or joystick input into a by-reference value. Returns false for blank, empty-result or failed reads.
 ; ==========================================================================================================================================================
 TryGetInputState(inputName, &value) {
     value := ""
@@ -1469,8 +1462,8 @@ TryGetInputState(inputName, &value) {
 ; ==========================================================================================================================================================
 ; TryGetPhysicalKeyState(keyName, &pressed)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Queries keyboard state in physical mode to avoid treating RealManual's synthetic output as driver input. Returns
-; success and writes the pressed state by reference.
+; Queries keyboard state in physical mode to avoid treating RealManual's synthetic output as driver input.
+; Returns success and writes the pressed state by reference.
 ; ==========================================================================================================================================================
 TryGetPhysicalKeyState(keyName, &pressed) {
     pressed := false
@@ -1495,8 +1488,8 @@ TryGetPhysicalKeyState(keyName, &pressed) {
 ; ==========================================================================================================================================================
 ; InvalidateInputSnapshots()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Advances the sampling generation when lifecycle, bindings or digital input state changes. Existing scan-local
-; cache objects become unusable; this does not cancel gear transactions or synthetic key holds.
+; Advances the sampling generation when lifecycle, bindings or digital input state changes.
+; Existing scan-local cache objects become unusable; this does not cancel gear transactions or synthetic key holds.
 ; ==========================================================================================================================================================
 InvalidateInputSnapshots() {
     global inputSnapshotGeneration
@@ -1509,8 +1502,8 @@ InvalidateInputSnapshots() {
 ; NewInputSnapshot(focusedWindow)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Creates a lazy sampling epoch owned by one MainLoop invocation. focusedWindow is the observed NFSMW HWND.
-; One map holds raw validity/value pairs and evaluated digital actions in separate key namespaces. No physical
-; reads occur until a consumer requests them; no snapshot survives in global state.
+; One map holds raw validity/value pairs and evaluated digital actions in separate key namespaces.
+; No physical reads occur until a consumer requests them; no snapshot survives in global state.
 ; ==========================================================================================================================================================
 NewInputSnapshot(focusedWindow) {
     global inputSnapshotGeneration
@@ -1522,9 +1515,8 @@ NewInputSnapshot(focusedWindow) {
 ; ==========================================================================================================================================================
 ; IsInputSnapshotCurrent(snapshot, checkFocus := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Tests snapshot ownership against the current sampling generation. On reuse, optionally checks the live focused
-; window; a lost/replaced focus permanently invalidates this snapshot. Invalid snapshots fall back to uncached
-; reads, preserving direct-reader contracts. This is not a general interrupted-transaction guard.
+; Tests snapshot ownership against the current sampling generation. On reuse, optionally checks the live focused window; 
+; a lost/replaced focus permanently invalidates this snapshot. Invalid snapshots fall back to uncached reads, preserving direct-reader contracts.
 ; ==========================================================================================================================================================
 IsInputSnapshotCurrent(snapshot, checkFocus := false) {
     global scriptPaused
@@ -1548,10 +1540,10 @@ IsInputSnapshotCurrent(snapshot, checkFocus := false) {
 ; ==========================================================================================================================================================
 ; ReadSnapshotInput(inputName, &value, snapshot := 0, physical := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads a resolved source lazily, preserving the original raw-reader return/by-reference contracts. Cache keys
-; separate logical/joystick reads from physical keyboard reads, ignore binding case and normalize implicit Joy
-; slot 1. A cached failure is distinct from zero, false or POV neutral (-1). Direct callers and invalidated
-; snapshots read fresh. Keyboard aliases with different spellings are not merged speculatively.
+; Reads a resolved source lazily, preserving the original raw-reader return/by-reference contracts. Cache keys separate logical/joystick reads from 
+; physical keyboard reads, ignore binding case and normalize implicit Joy slot 1. 
+; A cached failure is distinct from zero, false or POV neutral (-1). Direct callers and invalidated snapshots read fresh.
+; Keyboard aliases with different spellings are not merged speculatively.
 ; ==========================================================================================================================================================
 ReadSnapshotInput(inputName, &value, snapshot := 0, physical := false) {
     if inputName = "" || !IsInputSnapshotCurrent(snapshot) {
@@ -1584,8 +1576,8 @@ ReadSnapshotInput(inputName, &value, snapshot := 0, physical := false) {
 ; ==========================================================================================================================================================
 ; NormalizeAxisActuation(rawValue, releasedValue, pressedValue)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Converts raw axis position between distinct released/pressed endpoints into 0-100% actuation, clamping outside the
-; calibrated range. Supports either polarity.
+; Converts raw axis position between distinct released/pressed endpoints into 0-100% actuation, clamping outside the calibrated range.
+; Supports either polarity.
 ; ==========================================================================================================================================================
 NormalizeAxisActuation(rawValue, releasedValue, pressedValue) {
     span := pressedValue - releasedValue
@@ -1603,8 +1595,8 @@ NormalizeAxisActuation(rawValue, releasedValue, pressedValue) {
 ; ==========================================================================================================================================================
 ; ReadGamepadActionPercent(action, &actuationPercent, snapshot := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads a Gamepad action as 0-100% actuation: calibrated axis, binary button/key or exact POV direction. Keyboard
-; inputs use physical state; disabled/unreadable actions return false.
+; Reads a Gamepad action as 0-100% actuation: calibrated axis, binary button/key or exact POV direction.
+; Keyboard inputs use physical state; disabled/unreadable actions return false.
 ; Optional snapshot is owned by the current scan; omitting it preserves fresh reads for direct callers.
 ; ==========================================================================================================================================================
 ReadGamepadActionPercent(action, &actuationPercent, snapshot := 0) {
@@ -1659,8 +1651,8 @@ ReadGamepadActionPercent(action, &actuationPercent, snapshot := 0) {
 ; ==========================================================================================================================================================
 ; TryReadProfileClutch(&clutchReleasePercent, snapshot := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads normalized clutch release percentage for either profile: 0 = fully depressed, 100 = released. Rejects
-; unavailable or invalid readings and returns success separately from the percentage.
+; Reads normalized clutch release percentage for either profile: 0 = fully depressed, 100 = released.
+; Rejects unavailable or invalid readings and returns success separately from the percentage.
 ; ==========================================================================================================================================================
 TryReadProfileClutch(&clutchReleasePercent, snapshot := 0) {
     global activeProfileName
@@ -1910,8 +1902,7 @@ GetReservedProtocolConflict(binding) {
 ; ==========================================================================================================================================================
 ; SanitizeUserConfiguredKey(binding)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Returns the original binding unless it conflicts with the fixed H-shifter protocol, in which case it returns an
-; empty string.
+; Returns the original binding unless it conflicts with the fixed H-shifter protocol, in which case it returns an empty string.
 ; ==========================================================================================================================================================
 SanitizeUserConfiguredKey(binding) {
     if GetReservedProtocolConflict(binding) != "" {
@@ -1925,8 +1916,8 @@ SanitizeUserConfiguredKey(binding) {
 ; ==========================================================================================================================================================
 ; SanitizeGameOutputBindings()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Sanitizes the three shared NFSMW game keys. Profile inputs are validated separately by ReadProfileBinding(); dynamic
-; shortcuts are checked at registration.
+; Sanitizes the three shared NFSMW game keys. Profile inputs are validated separately by ReadProfileBinding();
+; dynamic shortcuts are checked at registration.
 ; ==========================================================================================================================================================
 SanitizeGameOutputBindings() {
     global forwardKey, reverseKey, handbrakeKey
@@ -1992,8 +1983,8 @@ IsJoystickAxisBinding(binding) {
 ; ==========================================================================================================================================================
 ; ValidateReversePedalSignalKeys()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Requires three distinct F1-F24 signals and checks their virtual-key codes against configured controls in both profiles
-; and the shared INI sections. Throws on conflict.
+; Requires three distinct F1-F24 signals and checks their virtual-key codes against configured controls in both profiles and the shared INI sections.
+; Throws on conflict.
 ; ==========================================================================================================================================================
 ValidateReversePedalSignalKeys() {
     global configFile
@@ -2097,9 +2088,9 @@ InferGamepadInputKind(source) {
 ; ==========================================================================================================================================================
 ; IsProfileInputAvailable(binding, expectedKind := "")
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Tests a resolved input at configuration time or before a live feature change. Controller metadata rejects
-; nonexistent axes, buttons and POVs even when a driver reports an apparently released state. Does not prove
-; that a physical accessory is connected when the primary controller advertises its inputs regardless.
+; Tests a resolved input at configuration time or before a live feature change. Controller metadata rejects nonexistent axes, 
+; buttons and POVs even when a driver reports an apparently released state. 
+; Does not prove that a physical accessory is connected when the primary controller advertises its inputs regardless.
 ; expectedKind: Axis, Digital (button/key), Hotkey (button or keyboard shortcut), or blank (any supported input).
 ; ==========================================================================================================================================================
 IsProfileInputAvailable(binding, expectedKind := "") {
@@ -2161,8 +2152,7 @@ IsProfileInputAvailable(binding, expectedKind := "") {
 ; ==========================================================================================================================================================
 ; RequireProfileInputAvailable(binding, label)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads a resolved candidate input or throws if it is unavailable. Returns the actual input value, which also supports
-; live physical-neutral checks.
+; Reads a resolved candidate input or throws if it is unavailable. Returns the actual input value, which also supports live physical-neutral checks.
 ; ==========================================================================================================================================================
 RequireProfileInputAvailable(binding, label) {
     if !TryGetInputState(binding, &value) {
@@ -2210,13 +2200,13 @@ HasProfileShiftPair(up, down) {
 ; ==========================================================================================================================================================
 ; BuildProfileCandidate(target, roles, deviceWarnings, restoreLiveOptions := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Constructs the complete active-profile configuration without committing it. Used at startup and by the live-switch
-; wrapper.
+; Constructs the complete active-profile configuration without committing it. Used at startup and by the live-switch wrapper.
 ; Resolves physical mappings, validates settings, constructs calibrated Gamepad actions or SimRig gear maps, and
 ; calculates derived flags. Restores runtime overrides only when requested.
 ; Applies effective hardware capability constraints after saved options: optional inputs may be disabled,
 ; and unavailable preferred SimRig modes fall back to a usable mode. Requires at least one shift path.
-; Engine simulation requires ignition recovery; live gearbox/neutral guards belong to BuildProfileSwitchCandidate().
+; Automatic stalling requires ignition recovery; manual ignition is independent of stalling. 
+; Live gearbox/neutral guards belong to BuildProfileSwitchCandidate().
 ; ==========================================================================================================================================================
 BuildProfileCandidate(target, roles, deviceWarnings, restoreLiveOptions := false) {
     global autoEnumerateDevices, sharedResolvedInputBindings, profileMutableOverrides
@@ -2623,7 +2613,7 @@ BuildProfileCandidate(target, roles, deviceWarnings, restoreLiveOptions := false
     ignitionAvailable := target = "SimRig" ? s["ignitionButton"] != "" : s["gamepadInputDefinitions"]["Ignition"].source != ""
     if s["enableStalling"] && !ignitionAvailable {
         s["enableStalling"] := false
-        s["profileResolutionWarnings"].Push("engine simulation disabled: no usable ignition input for restart")
+        s["profileResolutionWarnings"].Push("automatic stalling disabled: no usable ignition input for restart")
     } ; end ignition recovery capability
 
     return s
@@ -2633,8 +2623,8 @@ BuildProfileCandidate(target, roles, deviceWarnings, restoreLiveOptions := false
 ; ==========================================================================================================================================================
 ; RefreshActiveSequentialBindings()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Derives the active upshift/downshift bindings from configured mappings and the current inversion flag. Called after
-; configuration commits and direction changes.
+; Derives the active upshift/downshift bindings from configured mappings and the current inversion flag. 
+; Called after configuration commits and direction changes.
 ; ==========================================================================================================================================================
 RefreshActiveSequentialBindings() {
     global invertSequentialShifter, sequentialUpshiftButton, sequentialDownshiftButton, activeSequentialUpshiftButton
@@ -2653,8 +2643,8 @@ RefreshActiveSequentialBindings() {
 ; ==========================================================================================================================================================
 ; CommitProfileConfiguration(s)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Applies the complete validated profile map to the active configuration, including diagnostics, and derives effective
-; sequential bindings. Does not reset gameplay transactions or register shortcuts.
+; Applies the complete validated profile map to the active configuration, including diagnostics, and derives effective sequential bindings.
+; Does not reset gameplay transactions or register shortcuts.
 ; ==========================================================================================================================================================
 CommitProfileConfiguration(s) {
     global activeProfileName, joystickRoleSlots, profileResolutionWarnings, resolvedInputBindings
@@ -2765,8 +2755,8 @@ CommitProfileConfiguration(s) {
 ; ==========================================================================================================================================================
 ; CaptureFullProfileSnapshot()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Captures all committed profile configuration properties for rollback. Nested maps and arrays are retained by
-; reference; the candidate builder creates replacement maps rather than modifying outgoing ones.
+; Captures all committed profile configuration properties for rollback. Nested maps and arrays are retained by reference; 
+; the candidate builder creates replacement maps rather than modifying outgoing ones.
 ; ==========================================================================================================================================================
 CaptureFullProfileSnapshot() {
     global activeProfileName, joystickRoleSlots, profileResolutionWarnings, resolvedInputBindings
@@ -2901,6 +2891,13 @@ AddValidationWarning(&text, &warningText, &warningCount, detail, summary := "") 
 ; Checks whether a resolved input can currently be read.
 ; ==========================================================================================================================================================
 DetectInputHardware(inputName) {
+    parsed := ParseInputBinding(inputName)
+    if parsed.status != "ok" {
+        return false
+    } ; end binding guard
+    if parsed.kind != "Key" {
+        return IsProfileInputAvailable(inputName)
+    } ; end joystick validation
     return TryGetInputState(inputName, &value)
 } ; end detectinputhardware
 
@@ -2940,8 +2937,8 @@ ClearStatusToolTip() {
 ; ==========================================================================================================================================================
 ; ShowToolTipMessage(message)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Displays a temporary status message with an initial capital when informational tooltips are enabled and
-; schedules its removal. Preserve subsequent characters, including configured keys and acronyms.
+; Displays a temporary status message with an initial capital when informational tooltips are enabled and schedules its removal. 
+; Preserves subsequent characters, including configured keys and acronyms.
 ; ==========================================================================================================================================================
 ShowToolTipMessage(message) {
     global enableToolTips, toolTipDurationMs
@@ -3077,7 +3074,7 @@ BuildActiveProfileValidationText() {
     global useCombinedPedals, brakeActivePercent
     global reversePedalMode
     global enableBrakeHoldGearReset, brakeResetPercent
-    global enableStalling, engineOffSignalKey
+    global enableStalling, engineOffSignalKey, ignitionButton
 
     report := "RealManual Profile Configuration:`n`n"
     report .= "Active profile: " activeProfileName "`n"
@@ -3090,8 +3087,11 @@ BuildActiveProfileValidationText() {
         report .= role " => joystick " slot "`n"
     } ; end role listing
 
+    inactiveRole := activeProfileName = "SimRig" ? "Gamepad" : "Wheel"
     for _, warning in profileResolutionWarnings {
-        report .= "Configuration warning: " warning "`n"
+        absentInactive := RegExMatch(warning, "i)^" inactiveRole "HardwareId .* matched 0 connected devices ")
+            || RegExMatch(warning, "i)^" inactiveRole "Slot [0-9]+ is not currently readable$")
+        report .= (absentInactive ? "Information: " : "Configuration warning: ") warning "`n"
     } ; end discovery diagnostics
 
     ; Active feature state
@@ -3107,6 +3107,8 @@ BuildActiveProfileValidationText() {
     report .= "Brake reset above: " brakeResetPercent "%`n"
     report .= "Brake hold reset: " (enableBrakeHoldGearReset ? "enabled" : "disabled") "`n"
     report .= "Stalling: " (enableStalling ? "enabled" : "disabled") "`n"
+    ignitionAvailable := activeProfileName = "SimRig" ? ignitionButton != "" : gamepadInputDefinitions["Ignition"].source != ""
+    report .= "Ignition: " (ignitionAvailable ? "available" : "unavailable") "`n"
     report .= "Engine-off pedal gate: mandatory (Gremlin " engineOffSignalKey ")`n"
     report .= "Reverse pedal mode: " (reversePedalMode ? "accelerator" : "standard brake") "`n"
 
@@ -3126,8 +3128,8 @@ BuildActiveProfileValidationText() {
 ; ==========================================================================================================================================================
 ; BuildValidationText()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Builds the shared and active-profile configuration, relationship, hotkey/protocol and hardware diagnostics. Uses
-; rule maps and resolved bindings; reports problems without modifying profile configuration.
+; Builds the shared and active-profile configuration, relationship, hotkey/protocol and hardware diagnostics. 
+; Uses rule maps and resolved bindings; reports problems without modifying profile configuration.
 ; ==========================================================================================================================================================
 BuildValidationText() {
     global configFile, numericConfigRules, booleanConfigRules, activeProfileName, autoEnumerateDevices
@@ -3140,8 +3142,9 @@ BuildValidationText() {
     global enableReverseAssist, engageBrakePercent
     global enableBrakeHoldGearReset, brakeResetPercent
     global enableShifterHandbrake
-    global enableStalling, clutchReleaseThreshold, restartClutchThreshold
+    global enableStalling, clutchReleaseThreshold, restartClutchThreshold, ignitionButton
 
+    ignitionAvailable := activeProfileName = "SimRig" ? ignitionButton != "" : gamepadInputDefinitions["Ignition"].source != ""
     text := BuildActiveProfileValidationText() "`nConfiguration Validation:`n`n"
     warningText := ""
     warningCount := 0
@@ -3264,10 +3267,15 @@ BuildValidationText() {
     configChecks.Push([stallingSection, "EnableStalling", true])
 
     if enableStalling {
-        for key in ["ClutchReleaseThreshold", "ThrottleThreshold", "RestartClutchThreshold", "ThrottleBlipMs", "NoInputStallDelayMs", "BrakeResetStallGraceMs"] {
+        for key in ["ClutchReleaseThreshold", "ThrottleThreshold", "NoInputStallDelayMs", "BrakeResetStallGraceMs"] {
             configChecks.Push([stallingSection, key, true])
         } ; end stalling settings
-    } ; end engine simulation
+    } ; end automatic stall validation
+
+    if ignitionAvailable {
+        configChecks.Push([stallingSection, "ThrottleBlipMs", true])
+        configChecks.Push([stallingSection, "RestartClutchThreshold", requireClutch || clutchActsAsNeutral])
+    } ; end ignition settings
 
     ; Required values, valid syntax and registered numeric bounds
     if configExists {
@@ -3335,12 +3343,15 @@ BuildValidationText() {
 
     ; Configuration relationship checks
     text .= "`nConfiguration Relationships:`n`n"
-    if enableStalling && (requireClutch || clutchActsAsNeutral) {
+    if ignitionAvailable && (requireClutch || clutchActsAsNeutral) {
         if restartClutchThreshold <= clutchThreshold {
             text .= "[OK] Restart clutch threshold is within the pressed range`n"
         } else {
             AddValidationWarning(&text, &warningText, &warningCount, "RestartClutchThreshold should not exceed ClutchThreshold")
         } ; end restart threshold
+    } ; end ignition relationship checks
+
+    if enableStalling && (requireClutch || clutchActsAsNeutral) {
         if clutchReleaseThreshold > clutchThreshold {
             text .= "[OK] Stall clutch-release threshold exceeds pressed threshold`n"
         } else {
@@ -3473,6 +3484,12 @@ BuildValidationText() {
             continue
         } ; end unused/unsafe binding
 
+        isHotkey := RegExMatch(ruleKey, "i)^(Hotkeys\||Profile\.SimRig\.Hotkeys\||Profiles\|ToggleProfileButton$)")
+        parsed := ParseInputBinding(inputName)
+        if isHotkey && parsed.kind = "Key" {
+            continue
+        } ; end keyboard shortcut exclusion
+
         if DetectInputHardware(inputName) {
             text .= "[OK] " ruleKey " detected: " inputName "`n"
         } else {
@@ -3493,8 +3510,8 @@ BuildValidationText() {
 ; ==========================================================================================================================================================
 ; WriteStartupLogFile(title, compactMessage, validationText)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Writes the timestamped startup summary and validation report beside RealManual. Returns whether file replacement
-; succeeded; the caller controls whether logging is enabled.
+; Writes the timestamped startup summary and validation report beside RealManual. 
+; Returns whether file replacement succeeded; the caller controls whether logging is enabled.
 ; ==========================================================================================================================================================
 WriteStartupLogFile(title, compactMessage, validationText) {
     logFile := A_ScriptDir "\startup_log.txt"
@@ -3529,8 +3546,7 @@ WriteStartupLogFile(title, compactMessage, validationText) {
 ; ShowStartupInfo()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Displays the existing tray notification and the configured temporary status tooltip after validation.
-; Builds the active-mode summary and validation report, optionally writes the startup log and displays the startup
-; status.
+; Builds the active-mode summary and validation report, optionally writes the startup log and displays the startup status.
 ; ==========================================================================================================================================================
 ShowStartupInfo() {
     global appName, appVersion, writeStartupLog
@@ -3795,8 +3811,7 @@ InitializeStats() {
 ; ==========================================================================================================================================================
 ; UpdateStatsDisplay()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Builds or clears the session-statistics tooltip according to tooltip enablement, tracking settings and selected
-; categories.
+; Builds or clears the session-statistics tooltip according to tooltip enablement, tracking settings and selected categories.
 ; ==========================================================================================================================================================
 UpdateStatsDisplay() {
     global enableToolTips
@@ -3850,8 +3865,9 @@ UpdateStatsDisplay() {
 ; FinalizeStatsSession(persist := true)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Transfers active session counters into all-time totals exactly once and clears session ownership.
-; Normally saves the complete snapshot at NFSMW exit or PID replacement. During RealManual exit, the caller can
-; defer this save until after finalization. Failed saves retain the updated in-memory totals for a later retry.
+; Normally saves the complete snapshot at NFSMW exit or PID replacement. 
+; During RealManual exit, the caller can defer this save until after finalization.
+; Failed saves retain the updated in-memory totals for a later retry.
 ; ==========================================================================================================================================================
 FinalizeStatsSession(persist := true) {
     global sessionProcessPid, sessionShiftCount, sessionStallCount, sessionRaceRestartCount, allTimeShiftCount
@@ -3961,8 +3977,8 @@ ApplyStatisticsStartupOptions() {
 ; ==========================================================================================================================================================
 ; RecordShift(targetGear)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Updates the statistics gear baseline and records an accepted gear change when tracking is enabled. Duplicate gear
-; values do not increment the count; deferred selections may be counted when accepted. Counts stay in memory.
+; Updates the statistics gear baseline and records an accepted gear change when tracking is enabled. 
+; Duplicate gear values do not increment the count; deferred selections may be counted when accepted. Counts stay in memory.
 ; ==========================================================================================================================================================
 RecordShift(targetGear) {
     global trackShifts, sessionProcessPid, sessionShiftCount, statsLastGear
@@ -3988,8 +4004,8 @@ RecordShift(targetGear) {
 ; ==========================================================================================================================================================
 ; RecordStall()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Records a simulated stall in the active session when tracking is enabled and updates the visible overlay when
-; active. Counts stay in memory until a persistence event.
+; Records a simulated stall in the active session when tracking is enabled and updates the visible overlay when active.
+; Counts stay in memory until a persistence event.
 ; ==========================================================================================================================================================
 RecordStall() {
     global trackStalls, sessionProcessPid, sessionStallCount
@@ -4325,7 +4341,7 @@ ClearStopwatch(*) {
         stopwatchToolTipId
     )
 
-    ; Reposition remaining statistics overlay
+    ; Repositions remaining statistics overlay
     if IsStatsDisplayActive() {
         UpdateStatsDisplay()
     }
@@ -4367,7 +4383,7 @@ ReadProcessPerformance(&previous) {
             }
         }
     } catch {
-        ; unavailable CPU counters are omitted, never displayed as zero
+        ; unavailable CPU counters are omitted
     } ; end CPU sampling
 
     ; process_memory_counters_ex: two DWORDs followed by nine pointer-sized fields.
@@ -4553,10 +4569,10 @@ IsNFSFocused() {
 ; ==========================================================================================================================================================
 ; RunGameplayTransaction(action, args*)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Runs one external gameplay callback under a fresh scoped generation, PID and focused window. Normal state changes
-; are protected by Critical; timed output returns to the caller and is completed by the scheduler.
-; Nested timer/hotkey callbacks own their own contexts and restore the suspended context on return. Cancellation
-; unwinds the entire obsolete call chain without running its ordinary failure or statistics commit branches.
+; Runs one external gameplay callback under a fresh scoped generation, PID and focused window.
+; Normal state changes are protected by Critical; timed output returns to the caller and is completed by the scheduler.
+; Nested timer/hotkey callbacks own their own contexts and restore the suspended context on return.
+; Cancellation unwinds the entire obsolete call chain without running its ordinary failure or statistics commit branches.
 ; Unexpected errors still propagate. Returns the callback result, or false on cancellation.
 ; ==========================================================================================================================================================
 RunGameplayTransaction(action, args*) {
@@ -4668,9 +4684,9 @@ TrySetOutputKeyState(keyName, pressed) {
 ; ==========================================================================================================================================================
 ; RestoreProvisionalSelector(transaction)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Restores only the H-pattern controller's provisional pre-command selector state. Called by the cancelling
-; owner before newer state is changed; successful output clears the checkpoint. No deferred sequential intent
-; or recorded statistics is restored or erased here.
+; Restores only the H-pattern controller's provisional pre-command selector state.
+; Called by the cancelling owner before newer state is changed; successful output clears the checkpoint.
+; No deferred sequential intent or recorded statistics is restored or erased here.
 ; ==========================================================================================================================================================
 RestoreProvisionalSelector(transaction) {
     global gearOverride, lastHPatternSelectedGear
@@ -4697,8 +4713,8 @@ RestoreProvisionalSelector(transaction) {
 ; ==========================================================================================================================================================
 ; ReleaseHeldOutputsQuietly()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Releases tracked handbrake and reverse-assist outputs and both reverse-routing signals. F21 is intentionally
-; retained while the engine is off; reset/exit/restart own its release. Failed releases remain in their caches.
+; Releases tracked handbrake and reverse-assist outputs and both reverse-routing signals.
+; F21 is intentionally retained while the engine is off; reset/exit/restart own its release. Failed releases remain in their caches.
 ; ==========================================================================================================================================================
 ReleaseHeldOutputsQuietly() {
     global handbrakeKey
@@ -4734,8 +4750,8 @@ OutputClockMs() {
 ; ==========================================================================================================================================================
 ; ReleaseTimedPulse(pulse, keepOwner := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Releases only the current pulse owner. A failed key-up retains ownership for retry; a stale caller cannot release
-; another pulse. keepOwner retains an already-released owner until the post-up authority check.
+; Releases only the current pulse owner. A failed key-up retains ownership for retry; a stale caller cannot release another pulse.
+; keepOwner retains an already-released owner until the post-up authority check.
 ; The watchdog is enabled only while a pulse or failed release is outstanding. Caller is critical.
 ; ==========================================================================================================================================================
 ReleaseTimedPulse(pulse, keepOwner := false) {
@@ -4767,12 +4783,12 @@ ReleaseTimedPulse(pulse, keepOwner := false) {
 ; ==========================================================================================================================================================
 ; CancelGameplayTransaction(rebase := true)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Invalidates older gameplay work and releases the interrupted pulse before newer work can issue output. Restores
-; only provisional H-pattern selector history captured before a cancelled gear command, never accepted sequential
-; intent or completed statistics. A cancelled down event cannot be undone; the next active scan reconciles the
-; last completed gear (with H-pattern reverse safety checks) unless a newer successful command supersedes it.
-; rebase=true adopts the generation for the currently executing authorized lifecycle operation without changing
-; its captured PID or HWND; false leaves the suspended owner invalid.
+; Invalidates older gameplay work and releases the interrupted pulse before newer work can issue output.
+; Restores only provisional H-pattern selector history captured before a cancelled gear command, never accepted sequential intent or completed statistics. 
+; A cancelled down event cannot be undone; the next active scan reconciles the last completed gear (with H-pattern reverse safety checks) unless a newer 
+; successful command supersedes it.
+; rebase=true adopts the generation for the currently executing authorized lifecycle operation without changing its captured PID or HWND;
+; false leaves the suspended owner invalid.
 ; ==========================================================================================================================================================
 CancelGameplayTransaction(rebase := true) {
     global gameplayGeneration, activeGameplayTransaction, activeTimedPulse
@@ -4807,9 +4823,8 @@ CancelGameplayTransaction(rebase := true) {
 ; ==========================================================================================================================================================
 ; AssertGameplayOutputContext(transaction)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Aborts obsolete work before a timed output or after an interruptible wait. For a newly observed focus/process
-; loss, releases continuous outputs and schedules edge cleanup; a generation mismatch is already handled by the
-; newer owner and must not release its keys or change its state.
+; Aborts obsolete work before a timed output or after an interruptible wait. For a newly observed focus/process loss, releases continuous outputs and 
+; schedules edge cleanup; a generation mismatch is already handled by the newer owner and must not release its keys or change its state.
 ; ==========================================================================================================================================================
 AssertGameplayOutputContext(transaction) {
     global gameplayGeneration, gameplayFocusCleanupPending
@@ -4889,22 +4904,22 @@ WatchGameplayPulse() {
             return
         }
 
-        activeGameplayTransaction := pulse.owner ; restore captured authority even after the initiating callback returned
+        activeGameplayTransaction := pulse.owner
         if IsObject(pulse.completion) && OutputClockMs() >= pulse.deadline {
             if pulse.waitingForRouting {
                 if !StartTimedPulseHold(pulse) {
                     ShowToolTipMessage("Gear command failed: cannot send neutral")
                 }
-                return ; begin the configured hold only after the routing-settle phase
+                return
             }
             if !ReleaseTimedPulse(pulse, true) {
-                CancelGameplayTransaction(false) ; abandon pulse; retry release through the existing ownership path
+                CancelGameplayTransaction(false)
                 ShowToolTipMessage(pulse.gear ? "Gear command cancelled: key release failed" : "Engine effect cancelled: key release failed")
                 return
             }
             AssertGameplayOutputContext(pulse.owner)
-            ReleaseTimedPulse(pulse) ; relinquish ownership before invoking the continuation
-            pulse.completion.Call() ; successful output only; no callback on cancellation or failed key-up
+            ReleaseTimedPulse(pulse)
+            pulse.completion.Call()
             return
         } ; end deadline-driven completion
 
@@ -4913,7 +4928,7 @@ WatchGameplayPulse() {
             UpdateEngineOffInputToolTip()
         } ; end independent engine-effect servicing
     } catch GameplayCancelled {
-        return ; the authority assertion has already performed cancellation/cleanup
+        return
     } finally {
         activeGameplayTransaction := previousTransaction
         Critical(previousCritical)
@@ -4959,16 +4974,16 @@ BeginTimedPulse(keyName, holdMs, gearCommand, serviceHandbrake, completion, prep
         completion: completion, deadline: 0, holdMs: holdMs, waitingForRouting: prepareDefault}
     activeTimedPulse := pulse
     if gearCommand {
-        gearOutputUncertain := true ; routing or an attempted gear send may affect the game's gear
+        gearOutputUncertain := true
     }
 
     if prepareDefault {
         if !SetReversePedalState("Default") {
             pulse.cancelled := true
-            ReleaseTimedPulse(pulse) ; no gear key was pressed
+            ReleaseTimedPulse(pulse)
             return 0
         }
-        pulse.deadline := OutputClockMs() + 30 ; allow Gremlin's 20 ms refresh to publish Default before N
+        pulse.deadline := OutputClockMs() + 30 ; allows Gremlin's 20 ms refresh to publish Default before N
     } else if !StartTimedPulseHold(pulse) {
         return 0
     } ; end routing preparation or immediate key-down
@@ -5007,8 +5022,7 @@ ClearEdgeInputState() {
 ; ==========================================================================================================================================================
 ; DisarmGamepadDigitalInputs()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Clears digital action states and release-before-rearm history. Handbrake activation is level-triggered when next
-; read.
+; Clears digital action states and release-before-rearm history. Handbrake activation is level-triggered when next read.
 ; ==========================================================================================================================================================
 DisarmGamepadDigitalInputs() {
     global gamepadDigitalInputState, gamepadDigitalInputArmed
@@ -5024,8 +5038,7 @@ DisarmGamepadDigitalInputs() {
 ; DisarmEdgeInputs(preserveHandbrake := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Disarms input edges without cancelling accepted gear transactions.
-; preserveHandbrake=true retains independent shifter-handbrake arming and active Gamepad handbrake hysteresis during
-; unrelated telemetry failures.
+; preserveHandbrake=true retains independent shifter-handbrake arming and active Gamepad handbrake hysteresis during unrelated telemetry failures.
 ; ==========================================================================================================================================================
 DisarmEdgeInputs(preserveHandbrake := false) {
     global gamepadDigitalInputState
@@ -5215,7 +5228,7 @@ RecoverInterruptedGear(clutchPressed, brakePercent, throttlePercent, selectedGea
     global requireClutch, clutchActsAsNeutral
 
     if !transmissionIsSequential && selectedGear = -2 {
-        return ; do not reconcile through an unreadable or ambiguous H-pattern selector
+        return
     }
 
     recoveryGear := lastSentGear
@@ -5228,7 +5241,7 @@ RecoverInterruptedGear(clutchPressed, brakePercent, throttlePercent, selectedGea
         if !reverseSelected {
             recoveryGear := 0
         } else if requireClutch && clutchPressed {
-            recoveryGear := lastSentGear ; preserve the engaged origin when clutch-neutral is disabled
+            recoveryGear := lastSentGear
         } else if !IsReverseDriveActive(brakePercent, throttlePercent) {
             recoveryGear := manualReverse ? 0 : 1
             reconcilePhysicalReverse := !manualReverse
@@ -5330,10 +5343,10 @@ IsHPatternReverseSelected(selectedGear) {
 ; ==========================================================================================================================================================
 ; CompleteHPatternGearCommand(targetGear, operation, hasPendingPaddleShift := false, clutchPressedAtRequest := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Commits H-pattern operation-specific state only after the gear pulse completes. Physical selector and
-; clutch input are re-read in the next scan; no old scan resumes after completion. A cancelled pulse retains
-; its pre-command selector checkpoint until cancellation restores it. Manual reverse release may be followed
-; by an independent drive-edge request on the next fresh scan.
+; Commits H-pattern operation-specific state only after the gear pulse completes.
+; Physical selector and clutch input are re-read in the next scan; no old scan resumes after completion.
+; A cancelled pulse retains its pre-command selector checkpoint until cancellation restores it.
+; Manual reverse release may be followed by an independent drive-edge request on the next fresh scan.
 ; ==========================================================================================================================================================
 CompleteHPatternGearCommand(targetGear, operation, hasPendingPaddleShift := false, clutchPressedAtRequest := false) {
     global virtualGear, gearOverride
@@ -5391,8 +5404,8 @@ CompleteHPatternGearCommand(targetGear, operation, hasPendingPaddleShift := fals
 ; ==========================================================================================================================================================
 ; ScheduleHPatternGear(targetGear, operation, hasPendingPaddleShift := false, clutchPressedAtRequest := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Schedules one H-pattern command; failure restores provisional selector state for retry. Clutch-neutral is
-; not a driver shift; all other H-pattern operations here retain their original driver-shift metadata.
+; Schedules one H-pattern command; failure restores provisional selector state for retry.
+; Clutch-neutral is not a driver shift; all other H-pattern operations here retain their original driver-shift metadata.
 ; ==========================================================================================================================================================
 ScheduleHPatternGear(targetGear, operation, hasPendingPaddleShift := false, clutchPressedAtRequest := false) {
     global activeGameplayTransaction
@@ -5467,7 +5480,6 @@ HandleHPatternTransmission(clutchPressed, brakePercent, throttlePercent, selecte
         return
     } ; end unknown shifter-state guard
 
-    ; preserve pre-command selector authority if a newer callback cancels a pulse
     activeGameplayTransaction.selectorCheckpoint := {position: lastHPatternSelectedGear,
         override: gearOverride, paddle: paddleTargetGear, clutchStart: clutchStartGear,
         reverseLatch: reverseCommandLatched, clutchPressed: lastClutchPressed, neutralSent: clutchNeutralSent}
@@ -5493,18 +5505,18 @@ HandleHPatternTransmission(clutchPressed, brakePercent, throttlePercent, selecte
             } ; end independent clutch-neutral handling
 
             if requireClutch && clutchPressed {
-                lastClutchPressed := true ; preserve clutch authority if the selector moves to a forward gear
+                lastClutchPressed := true
                 return
             }
 
-            virtualGear := lastSentGear ; retain the completed gear, never request reverse on release
+            virtualGear := lastSentGear
             ClearClutchTransactionState()
             return
         } ; end ignored physical reverse position
 
         if gearOverride = -1 {
-            gearOverride := -2 ; discard an obsolete manual reverse override while off
-            lastHPatternSelectedGear := -1 ; allow normal physical forward/neutral reconciliation
+            gearOverride := -2
+            lastHPatternSelectedGear := -1
         }
     } ; end engine-off reverse guard
 
@@ -5536,7 +5548,7 @@ HandleHPatternTransmission(clutchPressed, brakePercent, throttlePercent, selecte
 
                 if realNeutralRelease || simulatedNeutralRelease {
                     ScheduleHPatternGear(-1, "reverse-release")
-                    return ; commit reverse before evaluating the one-shot clutch-release stall
+                    return
                 } ; end confirmed reverse clutch-release handling
 
                 ClearClutchTransactionState()
@@ -5547,7 +5559,7 @@ HandleHPatternTransmission(clutchPressed, brakePercent, throttlePercent, selecte
 
         if IsReverseDriveActive(brakePercent, throttlePercent) {
             if !reverseCommandLatched {
-                ScheduleHPatternGear(-1, "reverse-drive") ; latch only on completion
+                ScheduleHPatternGear(-1, "reverse-drive")
             } ; end reverse command latch
         } else {
             if !manualReverseSelected && lastSentGear = -1 {
@@ -5733,8 +5745,8 @@ ClearSequentialBrakeHoldTimer() {
 ; ==========================================================================================================================================================
 ; CompleteSequentialBrakeHoldReset()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Commits brake-hold recovery after the required first-gear pulse completes, or immediately when a held
-; clutch-neutral intentionally defers gear output. No accepted reset is recorded on failed/cancelled output.
+; Commits brake-hold recovery after the required first-gear pulse completes, or immediately when a held clutch-neutral intentionally defers gear output.
+; No accepted reset is recorded on failed/cancelled output.
 ; ==========================================================================================================================================================
 CompleteSequentialBrakeHoldReset() {
     global virtualGear
@@ -5758,10 +5770,10 @@ CompleteSequentialBrakeHoldReset() {
 ; ==========================================================================================================================================================
 ; HandleSequentialBrakeHoldReset(clutchPressed, brakePercent)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Implements conventional sequential first-gear recovery after sustained hard braking. Schedules required output,
-; then resets once per brake hold on completion,
-; establishes reverse-assist eligibility and protects against immediate false stalls. Accelerator-controlled reverse
-; disables the feature.
+; Implements conventional sequential first-gear recovery after sustained hard braking.
+; Schedules required output, then resets once per brake hold on completion,
+; establishes reverse-assist eligibility and protects against immediate false stalls.
+; Accelerator-controlled reverse disables the feature.
 ; ==========================================================================================================================================================
 HandleSequentialBrakeHoldReset(clutchPressed, brakePercent) {
     global transmissionIsSequential, virtualGear
@@ -5795,7 +5807,7 @@ HandleSequentialBrakeHoldReset(clutchPressed, brakePercent) {
                 return ; commit only on successful key-up
             } ; end scheduled first-gear output
 
-            CompleteSequentialBrakeHoldReset() ; held clutch-neutral intentionally defers actual output
+            CompleteSequentialBrakeHoldReset()
         }
     } else {
         brakeHoldStartTime := 0
@@ -5815,10 +5827,10 @@ HandleSequentialBrakeHoldReset(clutchPressed, brakePercent) {
 ; ==========================================================================================================================================================
 ; CompleteSequentialGearCommand(targetGear, operation)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Completes an accepted sequential gear pulse after common gear output has committed. Immediate shifts record
-; one shift; deferred selections have already been counted. Neutral holds preserve virtualGear (the destination).
-; A completed release clears only its own clutch/queue state. No old input snapshot is reused. Reconcile pedal
-; routing from fresh clutch telemetry, and refresh the off-state handbrake after the completed gear change.
+; Completes an accepted sequential gear pulse after common gear output has committed. Immediate shifts record one shift;
+; deferred selections have already been counted. Neutral holds preserve virtualGear (the destination).
+; A completed release clears only its own clutch/queue state. No old input snapshot is reused.
+; Reconciles pedal routing from fresh clutch telemetry, and refreshes the off-state handbrake after the completed gear change.
 ; ==========================================================================================================================================================
 CompleteSequentialGearCommand(targetGear, operation) {
     global virtualGear
@@ -5837,7 +5849,7 @@ CompleteSequentialGearCommand(targetGear, operation) {
             clutchNeutralSent := true
             lastClutchPressed := true
             if engineStalled && virtualGear < 0 {
-                virtualGear := 0 ; never re-engage a retained reverse destination while off
+                virtualGear := 0
             }
         case "deferred":
             virtualGear := targetGear
@@ -5850,7 +5862,7 @@ CompleteSequentialGearCommand(targetGear, operation) {
     } ; end operation-specific commit
 
     if operation = "clutch-neutral" || targetGear != -1 {
-        reverseCommandLatched := false ; a neutral hold or departure from reverse rearms maintenance
+        reverseCommandLatched := false
     }
 
     if engineStalled {
@@ -5895,8 +5907,7 @@ CompleteSequentialGearCommand(targetGear, operation) {
 ; Accepts one bounded up/down selection (-1 through maxForwardGear while running, 0 through maxForwardGear while off).
 ; Required-clutch shifts reject requests without clutch; participating held clutch defers output; otherwise schedules
 ; a pulse and returns acceptance, with state/statistics committed by CompleteSequentialGearCommand().
-; A clutch-required transaction without clutch-neutral stores its original gear so release sends only the final
-; destination.
+; A clutch-required transaction without clutch-neutral stores its original gear so release sends only the final destination.
 ; ==========================================================================================================================================================
 TrySequentialShift(direction, clutchPressed) {
     global activeGameplayTransaction
@@ -6107,8 +6118,8 @@ HandleSequentialTransmission(clutchPressed, paddleShiftEngaged := false, snapsho
 ; ==========================================================================================================================================================
 ; TryReadPaddleShiftRequest(&direction, snapshot := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads both paddle directions, detects new unambiguous requests and requires released inputs before rearming. Returns
-; the requested direction by reference.
+; Reads both paddle directions, detects new unambiguous requests and requires released inputs before rearming.
+; Returns the requested direction by reference.
 ; ==========================================================================================================================================================
 TryReadPaddleShiftRequest(&direction, snapshot := 0) {
     global paddleUpshiftButton, paddleDownshiftButton, paddleSyncArmed, lastPaddleUpshiftPressed
@@ -6159,9 +6170,9 @@ TryReadPaddleShiftRequest(&direction, snapshot := 0) {
 ; ==========================================================================================================================================================
 ; HandlePaddleShift(clutchPressed, selectedGear, snapshot := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Processes a new paddle request through the sequential or H-pattern controller. Sequential return value indicates a
-; accepted immediate output with the clutch released; the scheduler commits it after key-up. H-pattern
-; preserves its scheduled/deferred/override authority as applicable.
+; Processes a new paddle request through the sequential or H-pattern controller.
+; Sequential return value indicates a accepted immediate output with the clutch released; the scheduler commits it after key-up.
+; H-pattern preserves its scheduled/deferred/override authority as applicable.
 ; ==========================================================================================================================================================
 HandlePaddleShift(clutchPressed, selectedGear, snapshot := 0) {
     global activeGameplayTransaction
@@ -6220,7 +6231,7 @@ HandlePaddleShift(clutchPressed, selectedGear, snapshot := 0) {
         return
     } ; end deferred paddle shift
 
-    ScheduleHPatternGear(targetGear, "paddle") ; commit override and statistics after key-up
+    ScheduleHPatternGear(targetGear, "paddle")
 } ; end handlepaddleshift
 
 
@@ -6259,8 +6270,7 @@ IsBrakePressedForReverseAssist(brakePercent) {
 ; ==========================================================================================================================================================
 ; ForceReleaseReversePedalSignals()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Unconditionally releases both Gremlin signal keys. Records Default only if both succeed; otherwise records Unknown
-; and returns false.
+; Unconditionally releases both Gremlin signal keys. Records Default only if both succeed; otherwise records Unknown and returns false.
 ; ==========================================================================================================================================================
 ForceReleaseReversePedalSignals() {
     global reverseSignalKey, reverseClutchSignalKey, reversePedalState
@@ -6298,10 +6308,9 @@ ReleaseReverseAssistQuietly() {
 ; ==========================================================================================================================================================
 ; ResolveReversePedalState(clutchPressed, selectedGear)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Derives Gremlin routing from engine state, reverse selection and clutch behavior. A pending sequential transaction
-; without clutch-neutral uses its original engaged gear.
-; Reverse with clutch-neutral active selects ReverseClutch; otherwise selected reverse selects Reverse. Non-reverse or
-; engine-off selects Default.
+; Derives Gremlin routing from engine state, reverse selection and clutch behavior.
+; A pending sequential transaction without clutch-neutral uses its original engaged gear.
+; Reverse with clutch-neutral active selects ReverseClutch; otherwise selected reverse selects Reverse. Non-reverse or engine-off selects Default.
 ; ==========================================================================================================================================================
 ResolveReversePedalState(clutchPressed, selectedGear) {
     global transmissionIsSequential, virtualGear
@@ -6343,8 +6352,7 @@ ResolveReversePedalState(clutchPressed, selectedGear) {
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Applies the requested Gremlin routing only when it differs from the cached state.
 ; Default = both keys released; Reverse = ReverseSignalKey held; ReverseClutch = ReverseClutchSignalKey held.
-; Presses the destination signal before releasing the other; failures trigger cleanup and mark the cached state
-; Unknown.
+; Presses the destination signal before releasing the other; failures trigger cleanup and mark the cached state Unknown.
 ; ==========================================================================================================================================================
 SetReversePedalState(targetState) {
     global reverseSignalKey, reverseClutchSignalKey, reversePedalState
@@ -6389,8 +6397,8 @@ SetReversePedalState(targetState) {
 ; ==========================================================================================================================================================
 ; HandleReverseAssist(clutchPressed, brakePercent, selectedGear := -2)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Maintains conventional SimRig digital reverse assistance when the configured clutch, brake, reverse selection and
-; brake-reset conditions permit it. Disabled under accelerator-controlled reverse.
+; Maintains conventional SimRig digital reverse assistance when the configured clutch, brake, reverse selection and brake-reset conditions permit it.
+; Disabled under accelerator-controlled reverse.
 ; ==========================================================================================================================================================
 HandleReverseAssist(clutchPressed, brakePercent, selectedGear := -2) {
     global reverseKey
@@ -6440,8 +6448,8 @@ HandleReverseAssist(clutchPressed, brakePercent, selectedGear := -2) {
 ; ==========================================================================================================================================================
 ; CompleteSequentialReverseMaintenance(driveActive)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Commit the existing reverse edge latch only after its maintenance pulse succeeds. Released-input initialization
-; retains the cleared latch. The next scan samples fresh driving input; this callback does not count a shift.
+; Commit the existing reverse edge latch only after its maintenance pulse succeeds. Released-input initialization retains the cleared latch.
+; The next scan samples fresh driving input; this callback does not count a shift.
 ; ==========================================================================================================================================================
 CompleteSequentialReverseMaintenance(driveActive) {
     global reverseCommandLatched
@@ -6453,8 +6461,8 @@ CompleteSequentialReverseMaintenance(driveActive) {
 ; ==========================================================================================================================================================
 ; MaintainSequentialReverse(clutchPressed, brakePercent, throttlePercent)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Maintains selected reverse against NFSMW's automatic first-gear fallback. Does not engage during a participating
-; clutch hold or unresolved deferred shift; re-arms reverse engagement after the driving pedal is released.
+; Maintains selected reverse against NFSMW's automatic first-gear fallback.
+; Does not engage during a participating clutch hold or unresolved deferred shift; re-arms reverse engagement after the driving pedal is released.
 ; Both existing reverse output paths use scheduled pulses; their conditions are otherwise unchanged.
 ; ==========================================================================================================================================================
 MaintainSequentialReverse(clutchPressed, brakePercent, throttlePercent) {
@@ -6553,10 +6561,10 @@ CompleteSyncGear(gearNumber, physicalGearAtSync) {
 ; ==========================================================================================================================================================
 ; SyncGear(gearNumber)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Handles a fixed manual gear hotkey during active gameplay. Validates and clamps the target, sends it before
-; resetting transactions, and updates gear/statistics authority.
-; Reverse remains tracked as -1 in both modes; H-pattern manual reverse captures the physical position and retains
-; authority until physical movement. Forward and neutral also establish H-pattern overrides.
+; Handles a fixed manual gear hotkey during active gameplay.
+; Validates and clamps the target, sends it before resetting transactions, and updates gear/statistics authority.
+; Reverse remains tracked as -1 in both modes; H-pattern manual reverse captures the physical position and retains authority until physical movement.
+; Forward and neutral also establish H-pattern overrides.
 ; ==========================================================================================================================================================
 SyncGear(gearNumber) {
     global scriptPaused
@@ -6570,7 +6578,7 @@ SyncGear(gearNumber) {
     } ; end gameplay availability
 
     if IsObject(activeTimedPulse) && !activeTimedPulse.cancelled && activeTimedPulse.owner.engineTransition {
-        return ; ignition owns this pulse; do not select another gear mid-restart/shutdown
+        return
     }
 
     if engineStalled && !SetEngineOffPedalGate(true) {
@@ -6578,7 +6586,7 @@ SyncGear(gearNumber) {
     } ; end engine-off guard
 
     if engineStalled && gearNumber = -1 {
-        return ; no new reverse selection while off, including manual synchronization
+        return
     }
 
     if !gearKeys.Has(gearNumber) {
@@ -6762,8 +6770,8 @@ ToggleSequentialShifterInvert() {
 ; ==========================================================================================================================================================
 ; CompleteLiveTransmissionSettings(nextRequireClutch, nextClutchNeutral, nextMaxGear, targetGear, clutchPressed, keepNeutral, nextQueueStart, physicalSelectionChanged, physicalGear, statusMessage)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Commits a captured settings proposal only after successful gear output, or immediately when engagement
-; is intentionally deferred. Success notification belongs to this commit, not the scheduling request.
+; Commits a captured settings proposal only after successful gear output, or immediately when engagement is intentionally deferred.
+; Success notification belongs to this commit, not the scheduling request.
 ; ==========================================================================================================================================================
 CompleteLiveTransmissionSettings(nextRequireClutch, nextClutchNeutral, nextMaxGear, targetGear, clutchPressed, keepNeutral, nextQueueStart, physicalSelectionChanged, physicalGear, statusMessage) {
     global transmissionIsSequential, maxForwardGear, virtualGear, gearOverride, lastHPatternSelectedGear
@@ -6972,8 +6980,8 @@ ToggleMaxForwardGear(*) {
 ; ==========================================================================================================================================================
 ; ReadHandbrakeAxis(snapshot := 0, &readable := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads the optional SimRig analog lever and normalizes its polarity to 0-100% actuation. A blank, unreadable or
-; invalid axis reports released. Readability is returned separately so a failed read cannot rearm parking input.
+; Reads the optional SimRig analog lever and normalizes its polarity to 0-100% actuation. A blank, unreadable or invalid axis reports released.
+; Readability is returned separately so a failed read cannot rearm parking input.
 ; ==========================================================================================================================================================
 ReadHandbrakeAxis(snapshot := 0, &readable := false) {
     global handbrakeAxis, handbrakeAxisIncreasesWhenPulled
@@ -7004,9 +7012,9 @@ ReadHandbrakeAxis(snapshot := 0, &readable := false) {
 ; ==========================================================================================================================================================
 ; IsShifterHandbrakeActive(snapshot := 0, &readable := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads the optional SimRig sequential shifter handbrake. Requires a successfully observed released position before
-; arming and disarms on an unreadable input. Readability excludes a held, not-yet-armed slot; this is not release
-; evidence for the parking latch. Sequential shift conflicts are handled separately.
+; Reads the optional SimRig sequential shifter handbrake.
+; Requires a successfully observed released position before arming and disarms on an unreadable input.
+; Readability excludes a held, not-yet-armed slot; this is not release evidence for the parking latch. Sequential shift conflicts are handled separately.
 ; ==========================================================================================================================================================
 IsShifterHandbrakeActive(snapshot := 0, &readable := false) {
     global transmissionIsSequential
@@ -7044,9 +7052,9 @@ IsShifterHandbrakeActive(snapshot := 0, &readable := false) {
 ; ==========================================================================================================================================================
 ; IsAnalogHandbrakeActive(snapshot := 0, &readable := false, requireReleaseEvidence := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Reads the active profile's normal handbrake: Gamepad's calibrated digital action (including axes, keys and POV) or
-; the SimRig USB lever threshold. Unavailable sources report inactive but cannot rearm parking input. When a
-; release must be observed, check the Gamepad analog release threshold even if hysteresis history was reset.
+; Reads the active profile's normal handbrake: Gamepad's calibrated digital action (including axes, keys and POV) or the SimRig USB lever threshold.
+; Unavailable sources report inactive but cannot rearm parking input.
+; When a release must be observed, check the Gamepad analog release threshold even if hysteresis history was reset.
 ; ==========================================================================================================================================================
 IsAnalogHandbrakeActive(snapshot := 0, &readable := false, requireReleaseEvidence := false) {
     global activeProfileName
@@ -7064,7 +7072,7 @@ IsAnalogHandbrakeActive(snapshot := 0, &readable := false, requireReleaseEvidenc
         if requireReleaseEvidence && !pressed && gamepadInputDefinitions["Handbrake"].kind = "Axis" {
             if !ReadGamepadActionPercent("Handbrake", &percent, snapshot)
                 || percent > gamepadActivationSettings["Handbrake"].off {
-                readable := false ; hysteresis gap is not a confirmed release after an input-state reset
+                readable := false
             }
         } ; end analog release confirmation
         return pressed
@@ -7077,8 +7085,8 @@ IsAnalogHandbrakeActive(snapshot := 0, &readable := false, requireReleaseEvidenc
 ; ==========================================================================================================================================================
 ; UpdateHandbrakeSource(pressed, readable, &armed, toggleMode)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; In toggle mode, return a single activation per valid release/press cycle. In normal mode, return the held level
-; once rearmed; a successful restart requires release before a held control may apply braking again.
+; In toggle mode, return a single activation per valid release/press cycle.
+; In normal mode, return the held level once rearmed; a successful restart requires release before a held control may apply braking again.
 ; ==========================================================================================================================================================
 UpdateHandbrakeSource(pressed, readable, &armed, toggleMode) {
     if !readable {
@@ -7107,10 +7115,9 @@ UpdateHandbrakeSource(pressed, readable, &armed, toggleMode) {
 ; ==========================================================================================================================================================
 ; HandleHandbrake(snapshot := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Arbitrates momentary handbrake inputs when running and a manual parking latch when off. Both physical sources
-; have independent release-to-rearm gates. Forced braking follows last completed non-neutral gear output (or output/
-; gate uncertainty) independently of the parking latch. Changes HandbrakeKey only on success.
-; Guards paused/unfocused gameplay. Gremlin's separate reverse brake-to-vJoy output is not controlled here.
+; Arbitrates momentary handbrake inputs when running and a manual parking latch when off. Both physical sources have independent release-to-rearm gates.
+; Forced braking follows last completed non-neutral gear output (or output/gate uncertainty) independently of the parking latch.
+; Changes HandbrakeKey only on success. Guards paused/unfocused gameplay. Gremlin's separate reverse brake-to-vJoy output is not controlled here.
 ; Optional snapshot is owned by the current scan; omitting it preserves fresh reads for direct callers.
 ; ==========================================================================================================================================================
 HandleHandbrake(snapshot := 0) {
@@ -7139,7 +7146,7 @@ HandleHandbrake(snapshot := 0) {
     shifterRequest := UpdateHandbrakeSource(shifterPressed, shifterReadable, &parkingShifterArmed, engineStalled)
 
     if engineStalled && (physicalRequest || shifterRequest) {
-        parkingHandbrakeLatched := !parkingHandbrakeLatched ; simultaneous pulls toggle only once
+        parkingHandbrakeLatched := !parkingHandbrakeLatched
     } ; end manual parking toggle
 
     ; forced engine resistance and the manual parking latch are independent
@@ -7160,8 +7167,7 @@ HandleHandbrake(snapshot := 0) {
 ; ==========================================================================================================================================================
 ; ToggleShifterHandbrake(*)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Toggles the optional SimRig sequential shifter handbrake. Enabling it requires sequential mode and a usable
-; configured slot; resets relevant input arming.
+; Toggles the optional SimRig sequential shifter handbrake. Enabling it requires sequential mode and a usable configured slot; resets relevant input arming.
 ; ==========================================================================================================================================================
 ToggleShifterHandbrake(*) {
     global activeProfileName
@@ -7219,9 +7225,9 @@ ToggleShifterHandbrake(*) {
 ; ClearStallDetectionState(preserveEngagement := false, resetDriverShift := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Clears pending clutch evidence, one-shot release eligibility, driving-input activation and the low-input timer.
-; Temporary telemetry failures and brake-reset grace may retain an already completed engagement. Explicit
-; session, mode, profile or engine resets also clear the optional-clutch first-shift gate; focus/pause and
-; temporary input loss do not pretend that a previously completed driver shift never happened.
+; Temporary telemetry failures and brake-reset grace may retain an already completed engagement.
+; Explicit session, mode, profile or engine resets also clear the optional-clutch first-shift gate;
+; focus/pause and temporary input loss do not pretend that a previously completed driver shift never happened.
 ; ==========================================================================================================================================================
 ClearStallDetectionState(preserveEngagement := false, resetDriverShift := false) {
     global stallDetectionArmed, stallClutchNeutralPending, stallEngagementGear, stallDriveArmed, stallDriverShiftSeen
@@ -7245,9 +7251,9 @@ ClearStallDetectionState(preserveEngagement := false, resetDriverShift := false)
 ; ==========================================================================================================================================================
 ; OpenStallClutchCycle()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Opens a stall-only neutral transaction. Called after a successful clutch-neutral output, or after a valid
-; clutch press when neutral output is disabled but the clutch is required. No gear or transmission state changes.
-; An engagement in first/reverse must complete before either stall mechanism becomes eligible.
+; Opens a stall-only neutral transaction.
+; Called after a successful clutch-neutral output, or after a valid clutch press when neutral output is disabled but the clutch is required.
+; No gear or transmission state changes. An engagement in first/reverse must complete before either stall mechanism becomes eligible.
 ; ==========================================================================================================================================================
 OpenStallClutchCycle() {
     global stallDetectionArmed, stallClutchNeutralPending, stallEngagementGear, stallDriveArmed, noInputStallStartTime
@@ -7263,8 +7269,8 @@ OpenStallClutchCycle() {
 ; ==========================================================================================================================================================
 ; GetStallEligibleGear(brakePercent, selectedGear := -2)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Returns -1 for reverse, 1 for first or 0 for no eligible gear. Includes persistent reverse selection and the
-; H-pattern target retained during temporary clutch-neutral.
+; Returns -1 for reverse, 1 for first or 0 for no eligible gear.
+; Includes persistent reverse selection and the H-pattern target retained during temporary clutch-neutral.
 ; ==========================================================================================================================================================
 GetStallEligibleGear(brakePercent, selectedGear := -2) {
     global transmissionIsSequential, virtualGear, lastSentGear, gearOverride
@@ -7319,8 +7325,8 @@ IsClutchFullyPressedForRestart(clutchValue) {
 ; SetEngineOffPedalGate(blocked, force := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Independent higher-priority Gremlin inhibit. Held across pause/focus and profile changes while the engine is off.
-; Release is permitted without focus; a failed transition remains unknown for retry. Activate inhibition first,
-; then release pre-existing physical driving-key output on initial entry or explicit resynchronization.
+; Release is permitted without focus; a failed transition remains unknown for retry.
+; Activate inhibition first, then release pre-existing physical driving-key output on initial entry or explicit resynchronization.
 ; No Gremlin acknowledgement is available; true means the key event was emitted.
 ; ==========================================================================================================================================================
 SetEngineOffPedalGate(blocked, force := false) {
@@ -7356,8 +7362,8 @@ SetEngineOffPedalGate(blocked, force := false) {
 ; ==========================================================================================================================================================
 ; IsEngineOffKeyboardBlocked(*)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Context predicate for physical forward/reverse hook hotkeys. The provisional engine-off signal also blocks during
-; shutdown effects. Synthetic SendEvent pulses at default send level bypass the hook; no global keyboard block.
+; Context predicate for physical forward/reverse hook hotkeys. The provisional engine-off signal also blocks during shutdown effects.
+; Synthetic SendEvent pulses at default send level bypass the hook; no global keyboard block.
 ; ==========================================================================================================================================================
 IsEngineOffKeyboardBlocked(*) {
     global engineStalled, engineOffSignalHeld
@@ -7369,8 +7375,8 @@ IsEngineOffKeyboardBlocked(*) {
 ; ==========================================================================================================================================================
 ; RegisterEngineOffKeyboardBlock()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Registers non-passthrough wildcard keyboard hooks for configured driving keys, including key-up. Other keys
-; remain available. Fails startup rather than advertising pedal inhibition without the required keyboard hooks.
+; Registers non-passthrough wildcard keyboard hooks for configured driving keys, including key-up. Other keys remain available.
+; Fails startup rather than advertising pedal inhibition without the required keyboard hooks.
 ; ==========================================================================================================================================================
 RegisterEngineOffKeyboardBlock() {
     global forwardKey, reverseKey, handbrakeKey
@@ -7415,8 +7421,8 @@ TapThrottleBlip(completion) {
 ; ==========================================================================================================================================================
 ; CompleteEngineRestart()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Runs only after the scheduled ignition blip has completed with current output authority. Rechecks the physical
-; H-pattern neutral position, restores Default reverse routing before releasing F21, then commits engine running.
+; Runs only after the scheduled ignition blip has completed with current output authority.
+; Rechecks the physical H-pattern neutral position, restores Default reverse routing before releasing F21, then commits engine running.
 ; ==========================================================================================================================================================
 CompleteEngineRestart() {
     global activeGameplayTransaction
@@ -7438,7 +7444,7 @@ CompleteEngineRestart() {
     } ; end default routing before pedal release
 
     if !SetEngineOffPedalGate(false) {
-        SetEngineOffPedalGate(true, true) ; remain inhibited after a failed restore
+        SetEngineOffPedalGate(true, true)
         activeGameplayTransaction.engineTransition := false
         ShowToolTipMessage("Restart failed: cannot restore pedal routing")
         return
@@ -7447,7 +7453,7 @@ CompleteEngineRestart() {
     engineStalled := false
     parkingHandbrakeLatched := false
     parkingPhysicalArmed := false
-    parkingShifterArmed := false ; ignore held controls until released
+    parkingShifterArmed := false
 
     activeGameplayTransaction.engineTransition := false
     UpdateEngineOffInputToolTip(0, true)
@@ -7459,8 +7465,8 @@ CompleteEngineRestart() {
 ; ==========================================================================================================================================================
 ; CompleteRestartNeutral()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Commits the completed restart-neutral command, discards deferred selections, and starts the ignition blip
-; under the same transaction owner. The engine stays off until CompleteEngineRestart succeeds.
+; Commits the completed restart-neutral command, discards deferred selections, and starts the ignition blip under the same transaction owner.
+; The engine stays off until CompleteEngineRestart succeeds.
 ; ==========================================================================================================================================================
 CompleteRestartNeutral() {
     global activeGameplayTransaction
@@ -7468,7 +7474,6 @@ CompleteRestartNeutral() {
     global sequentialShifterArmed
     global statsLastGear
 
-    ; neutral is already emitted; do not resurrect the pre-restart destination if a later step fails
     virtualGear := 0
     statsLastGear := 0
     ClearTransmissionInputState()
@@ -7489,10 +7494,10 @@ CompleteRestartNeutral() {
 ; ==========================================================================================================================================================
 ; TryRestartEngine(snapshot := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Restarts only during active gameplay. H-pattern always requires a readable physical neutral position, even
-; if clutch-neutral or manual synchronization already sent neutral. Sequential may restart from any gear;
-; a successful neutral command discards the previous destination and all deferred clutch/shift transactions.
-; Required clutch input is checked before output. Driving pedals need not be released; F21 stays active through
+; Restarts only during active gameplay.
+; H-pattern always requires a readable physical neutral position, even if clutch-neutral or manual synchronization already sent neutral.
+; Sequential may restart from any gear; a successful neutral command discards the previous destination and all deferred clutch/shift transactions.
+; Either enabled clutch feature requires fully pressed clutch input before output. Driving pedals need not be released; F21 stays active through
 ; neutral and the blip.
 ; A completed neutral command commits neutral tracking even if the later blip or routing restoration fails.
 ; The blip is deadline-driven; the original transaction is retained by its single owned pulse.
@@ -7506,14 +7511,14 @@ TryRestartEngine(snapshot := 0) {
     global profileSwitchInProgress
     global activeGameplayTransaction
     global transmissionIsSequential
-    global requireClutch
-    global enableStalling, engineStalled
+    global requireClutch, clutchActsAsNeutral
+    global engineStalled
 
     if scriptPaused || profileSwitchInProgress || !IsNFSFocused() {
         return
     } ; end ignition availability guard
 
-    if !enableStalling || !engineStalled {
+    if !engineStalled {
         return
     } ; end restart-state guard
 
@@ -7527,7 +7532,7 @@ TryRestartEngine(snapshot := 0) {
         return
     } ; end H-pattern physical-neutral guard
 
-    if requireClutch {
+    if requireClutch || clutchActsAsNeutral {
         if !TryReadProfileClutch(&restartClutchRelease, snapshot) {
             ShowToolTipMessage("Restart blocked: clutch input unavailable")
             return
@@ -7567,11 +7572,11 @@ CompleteEngineOffState(playStallJerk, statusMessage) {
     engineStalled := true
     parkingHandbrakeLatched := false
     parkingPhysicalArmed := false
-    parkingShifterArmed := false ; require a fresh pull after shutdown
+    parkingShifterArmed := false
     if transmissionIsSequential && virtualGear < 0
         && (lastSentGear != -1 || sequentialQueueStartGear != -2 || clutchNeutralSent) {
-        virtualGear := 0 ; remove a deferred reverse destination
-        statsLastGear := 0 ; policy normalization is not a new shift
+        virtualGear := 0
+        statsLastGear := 0
     }
     ClearSequentialBrakeResetState()
 
@@ -7591,8 +7596,8 @@ CompleteEngineOffState(playStallJerk, statusMessage) {
 ; ==========================================================================================================================================================
 ; EnterEngineOffState(playStallJerk, statusMessage, stallGear := 1)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Schedules the optional directional stall jerk before committing simulated engine-off state. Blocks driving input
-; before the jerk and preserves engaged gear and clutch transactions. Cancellation releases provisional inhibition.
+; Schedules the optional directional stall jerk before committing simulated engine-off state. 
+; Blocks driving input before the jerk and preserves engaged gear and clutch transactions. Cancellation releases provisional inhibition.
 ; ==========================================================================================================================================================
 EnterEngineOffState(playStallJerk, statusMessage, stallGear := 1) {
     global forwardKey, reverseKey, activeGameplayTransaction, activeTimedPulse
@@ -7615,20 +7620,20 @@ EnterEngineOffState(playStallJerk, statusMessage, stallGear := 1) {
         ShowToolTipMessage("Engine shutdown failed: cannot inhibit pedals")
         return
     }
-    ForceReleaseReversePedalSignals() ; F21 already has priority
+    ForceReleaseReversePedalSignals()
 
     if playStallJerk {
         jerkKey := stallGear = -1 ? reverseKey : forwardKey
         if IsObject(BeginTimedPulse(jerkKey, throttleBlipMs, false, true,
             CompleteEngineOffState.Bind(playStallJerk, statusMessage))) {
-            return ; engine state commits only in the completion callback
+            return
         }
         if IsObject(activeTimedPulse) {
-            CancelGameplayTransaction(false) ; do not commit while a failed key release is outstanding
+            CancelGameplayTransaction(false)
             ShowToolTipMessage("Engine shutdown cancelled: key release pending")
             return
         }
-    } ; end optional directional effect acquisition (best effort, as before)
+    } ; end optional directional effect acquisition
 
     CompleteEngineOffState(playStallJerk, statusMessage)
 } ; end enterengineoffstate
@@ -7647,14 +7652,14 @@ ShutOffEngine() {
 ; ==========================================================================================================================================================
 ; ProcessIgnitionRequest(snapshot := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Handles the ignition request by shutting off or restarting the simulated engine when stalling is enabled and
-; gameplay is active.
+; Handles manual shutdown and restart independently of automatic stalling while gameplay is active.
 ; ==========================================================================================================================================================
 ProcessIgnitionRequest(snapshot := 0) {
     global scriptPaused
     global profileSwitchInProgress
     global activeTimedPulse
-    global enableStalling, engineStalled
+    global activeProfileName, ignitionButton, gamepadInputDefinitions
+    global engineStalled
 
     if scriptPaused || profileSwitchInProgress || !IsNFSFocused() {
         return
@@ -7664,9 +7669,10 @@ ProcessIgnitionRequest(snapshot := 0) {
         return ; an ignition transition is already underway
     }
 
-    if !enableStalling {
+    ignitionAvailable := activeProfileName = "SimRig" ? ignitionButton != "" : gamepadInputDefinitions["Ignition"].source != ""
+    if !ignitionAvailable {
         return
-    } ; end feature gate
+    } ; end ignition binding guard
 
     if engineStalled {
         TryRestartEngine(snapshot)
@@ -7697,11 +7703,11 @@ HandleIgnitionButton(*) {
 HandleGamepadIgnition(snapshot := 0) {
     global activeProfileName
     global gamepadDigitalInputState
-    global enableStalling
+    global gamepadInputDefinitions
 
-    if activeProfileName != "Gamepad" || !enableStalling {
+    if activeProfileName != "Gamepad" || gamepadInputDefinitions["Ignition"].source = "" {
         return false
-    } ; end profile/feature guard
+    } ; end profile/input guard
 
     wasPressed := gamepadDigitalInputState.Get("Ignition", false)
     if !ReadGamepadDigitalAction("Ignition", &isPressed, snapshot) {
@@ -7738,8 +7744,7 @@ CompleteOffGearRecovery(recoveryGear) {
 ; MaintainStalledState(snapshot := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Processes clutch and gear selection without reverse assist, brake reset, automatic stalling or periodic neutral sends.
-; The automatic handbrake follows completed gear output; physical handbrake remains independent. Returns true
-; when the engine-off path owns the scan.
+; The automatic handbrake follows completed gear output; physical handbrake remains independent. Returns true when the engine-off path owns the scan.
 ; ==========================================================================================================================================================
 MaintainStalledState(snapshot := 0) {
     global scriptPaused
@@ -7769,7 +7774,7 @@ MaintainStalledState(snapshot := 0) {
     HandleHandbrake(snapshot)
 
     if gearOutputUncertain {
-        recoveryGear := Max(lastSentGear, 0) ; never reissue reverse while off
+        recoveryGear := Max(lastSentGear, 0)
         ScheduleGearToMod(recoveryGear, false, false, CompleteOffGearRecovery.Bind(recoveryGear))
         return true
     }
@@ -7784,7 +7789,7 @@ MaintainStalledState(snapshot := 0) {
         }
     }
     if !clutchReadable || (!transmissionIsSequential && selectedGear = -2) {
-        ; disarm only transmission edges; ignition and physical handbrake remain independent
+        ; disarms only transmission edges; ignition and physical handbrake remain independent
         ClearEdgeInputState()
         sequentialShifterArmed := false
         if activeProfileName = "Gamepad" {
@@ -7800,22 +7805,22 @@ MaintainStalledState(snapshot := 0) {
     if paddleSyncConfigured {
         paddleShiftEngaged := HandlePaddleShift(clutchPressed, selectedGear, snapshot)
         if IsObject(activeTimedPulse) || gearOutputUncertain {
-            return true ; scheduled paddle output owns the scan
+            return true
         }
     }
     if transmissionIsSequential {
         HandleSequentialTransmission(clutchPressed, paddleShiftEngaged, snapshot)
         if IsObject(activeTimedPulse) || gearOutputUncertain {
-            return true ; handbrake will be serviced by the pump and completion
+            return true
         }
     } else {
         HandleHPatternTransmission(clutchPressed, 0, 0, selectedGear)
         if IsObject(activeTimedPulse) || gearOutputUncertain {
-            return true ; retain provisional selector authority until the pulse completes
+            return true
         }
         activeGameplayTransaction.selectorCheckpoint := 0
     }
-    HandleHandbrake(snapshot) ; use the newly completed gear output, not a deferred selection
+    HandleHandbrake(snapshot)
     return true
 } ; end maintainstalledstate
 
@@ -7823,8 +7828,7 @@ MaintainStalledState(snapshot := 0) {
 ; ==========================================================================================================================================================
 ; ShouldSuppressStallForBrakeReset(brakePercent)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Preserves sequential brake-reset stall immunity while braking, then for the configured grace period after brake
-; release.
+; Preserves sequential brake-reset stall immunity while braking, then for the configured grace period after brake release.
 ; ==========================================================================================================================================================
 ShouldSuppressStallForBrakeReset(brakePercent) {
     global transmissionIsSequential
@@ -7865,8 +7869,8 @@ ShouldSuppressStallForBrakeReset(brakePercent) {
 ; ==========================================================================================================================================================
 ; StallEngine(stallGear := 1, reason := "", clutchValue := 0, drivePercent := 0)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Records a simulated stall and enters engine-off state with a directional jerk. The status tooltip identifies
-; the triggering branch and its normalized input sample; no periodic or per-scan logging is added.
+; Records a simulated stall and enters engine-off state with a directional jerk.
+; The status tooltip identifies the triggering branch and its normalized input sample; no periodic or per-scan logging is added.
 ; ==========================================================================================================================================================
 StallEngine(stallGear := 1, reason := "", clutchValue := 0, drivePercent := 0) {
     global reversePedalMode
@@ -7885,14 +7889,14 @@ StallEngine(stallGear := 1, reason := "", clutchValue := 0, drivePercent := 0) {
 ; ==========================================================================================================================================================
 ; HandleStallDetection(clutchPressed, clutchValue, brakePercent, throttlePercent, selectedGear := -2)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Evaluates first/reverse stalling using one shared real/simulated clutch-cycle model. With clutch-neutral enabled,
-; only a completed tagged neutral pulse supplies clutch evidence; otherwise a required, valid clutch press opens
-; the same stall-only cycle before transmission processing. The release must complete in first/reverse (including
-; a sequential no-op release in the same gear) before the one-shot clutch stall may run. No pending deferred
-; shift, ambiguous selector, uncertain command or failed release is treated as a completed engagement.
-; Optional-clutch mode additionally requires a successful driver gear change after initialization. Once unlocked,
-; direct first/reverse selections need not pass through neutral. In all modes delayed stalling needs adequate
-; driving input in the eligible engagement before starting the low-input timer. Brake-reset grace is preserved.
+; Evaluates first/reverse stalling using one shared real/simulated clutch-cycle model. 
+; With clutch-neutral enabled, only a completed tagged neutral pulse supplies clutch evidence; otherwise a required, valid clutch press opens
+; the same stall-only cycle before transmission processing.
+; The release must complete in first/reverse (including a sequential no-op release in the same gear) before the one-shot clutch stall may run.
+; No pending deferred shift, ambiguous selector, uncertain command or failed release is treated as a completed engagement.
+; Optional-clutch mode additionally requires a successful driver gear change after initialization.
+; Once unlocked, direct first/reverse selections need not pass through neutral.
+; In all modes delayed stalling needs adequate driving input in the eligible engagement before starting the low-input timer. Brake-reset grace is preserved.
 ; ==========================================================================================================================================================
 HandleStallDetection(clutchPressed, clutchValue, brakePercent, throttlePercent, selectedGear := -2) {
     global gearOutputUncertain
@@ -7938,7 +7942,7 @@ HandleStallDetection(clutchPressed, clutchValue, brakePercent, throttlePercent, 
     if lastSentGear = 0 || stallGear = 0 || lastSentGear != stallGear {
         noInputStallStartTime := 0
         if stallClutchNeutralPending && stallGear = -1 && lastSentGear != -1 {
-            return ; physical reverse can wait for driving input before its first command
+            return
         }
         if !clutchNeutralSent {
             ClearStallDetectionState()
@@ -7947,7 +7951,6 @@ HandleStallDetection(clutchPressed, clutchValue, brakePercent, throttlePercent, 
     } ; end eligible engaged-command guard
 
     if !clutchActsAsNeutral && stallClutchNeutralPending {
-        ; the required clutch was pressed and its release completed; no physical neutral output was necessary
         stallClutchNeutralPending := false
         stallEngagementGear := stallGear
         stallDetectionArmed := true
@@ -8008,14 +8011,13 @@ HandleStallDetection(clutchPressed, clutchValue, brakePercent, throttlePercent, 
 ; ==========================================================================================================================================================
 ; ToggleStalling(*)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Toggles simulated engine stalling and handles the existing engine-off state according to the live setting.
+; Toggles automatic stalling without changing the existing simulated engine state or pedal inhibition.
 ; ==========================================================================================================================================================
 ToggleStalling(*) {
     global activeProfileName
     global ignitionButton
     global gamepadInputDefinitions
-    global parkingHandbrakeLatched, parkingPhysicalArmed, parkingShifterArmed
-    global enableStalling, engineStalled
+    global enableStalling
 
     ignitionAvailable := activeProfileName = "SimRig" ? IsProfileInputAvailable(ignitionButton, "Hotkey")
         : IsProfileInputAvailable(gamepadInputDefinitions["Ignition"].source)
@@ -8033,15 +8035,6 @@ ToggleStalling(*) {
         DisarmGamepadDigitalInputs()
     } ; end controller input rearm
 
-    if !enableStalling && engineStalled {
-        engineStalled := false
-        parkingHandbrakeLatched := false
-        parkingPhysicalArmed := false
-        parkingShifterArmed := false
-        SetEngineOffPedalGate(false)
-        HandleHandbrake()
-    } ; end stalled disable branch
-
     ShowLiveModeStatus("Changed: Stalling")
 } ; end togglestalling
 
@@ -8054,8 +8047,7 @@ ToggleStalling(*) {
 ; ==========================================================================================================================================================
 ; TryRegisterHotkey(definition, registeredHotkeys, registrationResults)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Registers one nonblank dynamic hotkey. Rejects reserved and duplicate bindings; catches registration failures and
-; records diagnostic results.
+; Registers one nonblank dynamic hotkey. Rejects reserved and duplicate bindings; catches registration failures and records diagnostic results.
 ; ==========================================================================================================================================================
 TryRegisterHotkey(definition, registeredHotkeys, registrationResults) {
     hotkeyName := Trim(definition.hotkey)
@@ -8128,8 +8120,7 @@ TryRegisterHotkey(definition, registeredHotkeys, registrationResults) {
 ; ==========================================================================================================================================================
 ; GetOutgoingProfileHardwareState()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Checks whether the outgoing primary controller still occupies its resolved slot. Returns present, disconnected,
-; relocated or unverified.
+; Checks whether the outgoing primary controller still occupies its resolved slot. Returns present, disconnected, relocated or unverified.
 ; ==========================================================================================================================================================
 GetOutgoingProfileHardwareState() {
     global activeProfileName, autoEnumerateDevices, joystickRoleSlots
@@ -8246,8 +8237,8 @@ GetRigProfileHotkeys(s) {
 ; SetRigHotkeysEnabled(enabled)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Disables all historically registered SimRig shortcuts, or enables only registered bindings from the currently
-; committed configuration. The switch transaction disables historical shortcuts before enabling the new set. Reapplies
-; the current callbacks to reused bindings.
+; committed configuration. The switch transaction disables historical shortcuts before enabling the new set.
+; Reapplies the current callbacks to reused bindings.
 ; ==========================================================================================================================================================
 SetRigHotkeysEnabled(enabled) {
     global profileRigHotkeys
@@ -8442,8 +8433,8 @@ GetDynamicHotkeyDefinitions() {
 ; PrepareRigHotkeys(s)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Checks incoming SimRig shortcuts against shared bindings and reserved keys. Registers newly encountered shortcuts
-; disabled, leaving activation to the commit phase. Invalid optional shortcuts are disabled without rejecting the
-; candidate; loss of ignition also disables engine simulation.
+; disabled, leaving activation to the commit phase.
+; Invalid optional shortcuts are disabled without rejecting the candidate; loss of ignition also disables automatic stalling to preserve restart recovery.
 ; ==========================================================================================================================================================
 PrepareRigHotkeys(s) {
     global profileRigHotkeys
@@ -8508,8 +8499,8 @@ PrepareRigHotkeys(s) {
 ; ==========================================================================================================================================================
 ; TryActivateProfile(target, freshGameSession := false, refreshSameProfile := false)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Validates and commits a controller switch or refresh while preserving tracked gear and engine state. Blocks unsafe
-; live clutch transactions, releases outputs, disarms inputs and changes rig-only shortcuts.
+; Validates and commits a controller switch or refresh while preserving tracked gear and engine state.
+; Blocks unsafe live clutch transactions, releases outputs, disarms inputs and changes rig-only shortcuts.
 ; Rolls back configuration and gear authority on a failed commit; pauses if rollback itself fails.
 ; ==========================================================================================================================================================
 TryActivateProfile(target, freshGameSession := false, refreshSameProfile := false) {
@@ -8594,8 +8585,9 @@ TryActivateProfile(target, freshGameSession := false, refreshSameProfile := fals
             PrepareRigHotkeys(candidate)
         } ; end rig hotkey preparation
 
-        if engineStalled && !candidate["enableStalling"] {
-            throw Error("restart engine before switching to a profile with stalling disabled")
+        candidateIgnitionAvailable := target = "SimRig" ? candidate["ignitionButton"] != "" : candidate["gamepadInputDefinitions"]["Ignition"].source != ""
+        if engineStalled && !candidateIgnitionAvailable {
+            throw Error("restart engine before switching to a profile without usable ignition")
         } ; end engine-state compatibility guard
 
         oldSnapshot := CaptureFullProfileSnapshot()
@@ -8635,7 +8627,7 @@ TryActivateProfile(target, freshGameSession := false, refreshSameProfile := fals
             SetEngineOffPedalGate(true, true)
             HandleHandbrake()
         } else {
-            SetEngineOffPedalGate(false, true) ; reconcile any Gremlin mode that missed the prior release
+            SetEngineOffPedalGate(false, true)
         } ; end engine-off output
 
         ShowToolTipMessage("Profile switched: " target " | gear " virtualGear " | engine " (engineStalled ? "off" : "on"))
@@ -8873,8 +8865,7 @@ ResetInputs(syncGame := true, showStatus := true) {
 ; ==========================================================================================================================================================
 ; ToggleScriptPause(*)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Pauses or resumes gameplay polling, releasing held outputs and disarming input edges on pause. Updates the tray
-; label and timer schedule.
+; Pauses or resumes gameplay polling, releasing held outputs and disarming input edges on pause. Updates the tray label and timer schedule.
 ; ==========================================================================================================================================================
 ToggleScriptPause(*) {
     global scriptPaused
@@ -8928,8 +8919,8 @@ InitializeNFSProcessTracking() {
 ; ==========================================================================================================================================================
 ; RefreshProfileForNewGame()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
-; Re-enumerates primary controllers on a new NFSMW process in auto mode and switches or refreshes active bindings when
-; required. Both controllers use the configured startup preference.
+; Re-enumerates primary controllers on a new NFSMW process in auto mode and switches or refreshes active bindings when required.
+; Both controllers use the configured startup preference.
 ; ==========================================================================================================================================================
 RefreshProfileForNewGame() {
     global scriptPaused
@@ -8989,8 +8980,8 @@ RefreshProfileForNewGame() {
 ; MonitorNFSProcess()
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Observes NFSMW process disappearance or replacement, finalizes statistics as appropriate, handles configured
-; auto-exit and resets/refreshes the active profile for a new instance. Schedules silent internal synchronization
-; rather than forcing a gear command.
+; auto-exit and resets/refreshes the active profile for a new instance.
+; Schedules silent internal synchronization rather than forcing a gear command.
 ; ==========================================================================================================================================================
 MonitorNFSProcess() {
     global exitWhenNFSCloses, nfsProcessPid, nfsProcessSeen, nfsInstanceResetPending
@@ -9058,8 +9049,8 @@ MonitorNFSProcess() {
 ; HandleScriptExit(exitReason, exitCode)
 ; ----------------------------------------------------------------------------------------------------------------------------------------------------------
 ; Releases synthetic outputs, then saves pending statistics once during graceful exit or reload.
-; If NFSMW has already disappeared, finalizes the session before saving. If NFSMW is still running, retains the
-; active PID and counts so a new RealManual instance can resume them. Skips unchanged snapshots.
+; If NFSMW has already disappeared, finalizes the session before saving.
+; If NFSMW is still running, retains the active PID and counts so a new RealManual instance can resume them. Skips unchanged snapshots.
 ; OnExit already prevents ordinary timer/hotkey interruption; no explicit Critical setting is needed here.
 ; ==========================================================================================================================================================
 HandleScriptExit(exitReason, exitCode) {
@@ -9068,7 +9059,7 @@ HandleScriptExit(exitReason, exitCode) {
 
     CancelGameplayTransaction(false)
     if IsObject(activeTimedPulse) {
-        ReleaseTimedPulse(activeTimedPulse) ; final best-effort retry before script termination
+        ReleaseTimedPulse(activeTimedPulse)
     }
 
     ForceReleaseReversePedalSignals()
@@ -9134,7 +9125,7 @@ ProcessGameplayScan() {
 
     if IsObject(activeTimedPulse) {
         if !activeTimedPulse.cancelled || !ReleaseTimedPulse(activeTimedPulse) {
-            return ; scheduled output owns a pulse, or a failed release still needs retry
+            return
         }
     } ; end cross-callback pulse gate
 
@@ -9186,16 +9177,16 @@ ProcessGameplayScan() {
     UpdateEngineOffInputToolTip(snapshot)
 
     if engineStalled && !SetEngineOffPedalGate(true) {
-        HandleHandbrake() ; retain forced brake while inhibition state is uncertain
+        HandleHandbrake()
         return
     }
 
-    if activeProfileName = "Gamepad" && enableStalling {
+    if activeProfileName = "Gamepad" {
         if HandleGamepadIgnition(snapshot) {
             if IsObject(activeTimedPulse) && !activeTimedPulse.cancelled {
-                return ; the scheduled engine effect owns progression until completion
+                return
             }
-            ; ignition may have completed immediately without a pulse
+
             focusedWindow := IsNFSFocused()
             if !focusedWindow || scriptPaused || profileSwitchInProgress {
                 return
@@ -9244,7 +9235,6 @@ ProcessGameplayScan() {
 
     stallLogicActive := enableStalling && (requireClutch || clutchActsAsNeutral)
 
-    ; sample released-clutch driving input even while delayed stalling is unarmed
     ; a held clutch normally protects against stalling; reverse and brake-reset grace still need telemetry
     stallNeedsPedalSample :=
         stallLogicActive
@@ -9254,7 +9244,7 @@ ProcessGameplayScan() {
             || !clutchPressed
         )
 
-    ; sample pedals only for reverse driving, brake-hold recovery, reverse assistance or stall evaluation
+    ; samples pedals only for reverse driving, brake-hold recovery, reverse assistance or stall evaluation
     needsPedalSample :=
         (!transmissionIsSequential && IsHPatternReverseSelected(selectedGear))
         || (transmissionIsSequential && (reversePedalMode || virtualGear = -1))
@@ -9318,13 +9308,13 @@ ProcessGameplayScan() {
         if enableBrakeHoldGearReset {
             HandleSequentialBrakeHoldReset(clutchPressed, brakePercent)
             if IsObject(activeTimedPulse) || gearOutputUncertain {
-                return ; scheduled brake-reset output owns progression
+                return
             }
         } ; end sequential brake-reset routing
 
         HandleSequentialTransmission(clutchPressed, paddleShiftEngaged, snapshot)
         if IsObject(activeTimedPulse) || gearOutputUncertain {
-            return ; never run reverse maintenance or stalling on an uncommitted gear
+            return
         }
 
         targetPedalState := ResolveReversePedalState(clutchPressed, selectedGear)
@@ -9352,9 +9342,9 @@ ProcessGameplayScan() {
     } else {
         HandleHPatternTransmission(clutchPressed, brakePercent, throttlePercent, selectedGear)
         if IsObject(activeTimedPulse) || gearOutputUncertain {
-            return ; retains selector checkpoint for cancellation, never evaluate an uncommitted gear
+            return
         }
-        activeGameplayTransaction.selectorCheckpoint := 0 ; normal selector processing completed
+        activeGameplayTransaction.selectorCheckpoint := 0
 
         if enableReverseAssist || reverseAssistHeld {
             HandleReverseAssist(clutchPressed, brakePercent, selectedGear)

@@ -5,13 +5,13 @@
 
 **RealManual** is an AutoHotkey v2 transmission and controller-input bridge for **Need for Speed: Most Wanted (2005)**. Together with [MW2005-HShifter](https://github.com/Eradinelle/MW2005-HShifter), it adds direct H-pattern and sequential shifting, paddle shifting, clutch simulation, optional realistic reverse-pedal routing, simulated engine stalling and ignition, handbrake/parking-brake behavior, gear synchronization, statistics, a stopwatch, and configurable utilities.
 
-**Version:** 1.4.0  
+**Version:** 1.4.1  
 **Target game:** NFSMW 2005 v1.3 Black Edition, using the maintained MW2005-HShifter v1.2 ASI build.  
 **Supported RealManual profiles:** **SimRig** (H-pattern or sequential) and **Gamepad** (sequential only).
 
 RealManual reads the original controller inputs through Windows joystick APIs. All RealManual-managed gear changes use the **fixed direct-gear protocol** instead of NFSMW's native sequential shift commands. Steering, ordinary driving inputs and other game actions (NOS, Speedbreaker, menus, camera, etc.) still need to reach the game through its own keyboard/controller mappings.
 
-RealManual 1.4.0 uses **Joystick Gremlin, vJoy and HidHide as required components of the supported setup for both controller profiles**. Gremlin and the included Python modules route the driving axes to vJoy, while HidHide keeps physical source devices visible to RealManual and Gremlin but hidden from NFSMW. This provides consistent pedal routing for conventional reverse, accelerator-controlled reverse and simulated engine-off inhibition. RealManual itself does not create a virtual controller, read game RPM/gear memory, or provide force feedback.
+RealManual uses **Joystick Gremlin, vJoy and HidHide as required components of the supported setup for both controller profiles**. Gremlin and the included Python modules route the driving axes to vJoy, while HidHide keeps physical source devices visible to RealManual and Gremlin but hidden from NFSMW. This provides consistent pedal routing for conventional reverse, accelerator-controlled reverse and simulated engine-off inhibition. RealManual itself does not create a virtual controller, read game RPM/gear memory, or provide force feedback.
 
 The included mappings are based on a Logitech G29 with separate pedals, an optional Arduino Leonardo USB handbrake, and a DualShock 4-style Gamepad. Other hardware must be mapped and calibrated individually. Both supplied profiles use vJoy for the game-facing driving device.
 
@@ -29,13 +29,13 @@ Video demo - https://www.youtube.com/watch?v=2iydaTHMdtE
 | --- | --- |
 | Windows 10 or 11 and [AutoHotkey v2](https://www.autohotkey.com/) | Run RealManual and its AHK utilities; use the 64-bit interpreter for `RealManual_SetHandbrake.ahk`. |
 | **Need for Speed: Most Wanted (2005), v1.3 Black Edition**, with a functioning ASI loader | Target game and native mod loading. |
-| [MW2005-HShifter v1.2 — maintained fork](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2) | Direct gear commands. The RealManual v1.4.0 release ZIP includes the compatible v1.2 ASI; only source checkouts or GitHub-generated source archives require a separate download. H-Shifter has an independent release cycle. |
+| [MW2005-HShifter v1.2 — maintained fork](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2) | Direct gear commands. The RealManual v1.4.1 release ZIP includes the compatible v1.2 ASI; only source checkouts or GitHub-generated source archives require a separate download. H-Shifter has an independent release cycle. |
 | [Joystick Gremlin R16.2](https://github.com/WhiteMagic/JoystickGremlin/releases/tag/Release_16) | Runs the XML profile and Python pedal-routing module; feeds the game-facing virtual device. |
 | [vJoy](https://github.com/jshafer817/vJoy/releases) | Provides the virtual driving controller; Recommended version: 2.1.9.1. |
 | [HidHide](https://github.com/nefarius/HidHide) | Prevents NFSMW from reading the physical source devices and bypassing the scripted pedal gate. |
 | Appropriate physical controller driver | Provides axes and buttons readable by both AutoHotkey and Gremlin. |
 
-The supported v1.4.0 installation uses all three middleware components, even if `ReversePedalMode=0` or `EnableStalling=0`. Direct/native-only controller setups are not covered by this release's setup procedure. RealManual cannot itself prevent directly bound analog axes from reaching NFSMW, and the F21 engine-off gate is necessary for full analog inhibition in **either reverse mode**.
+The supported installation uses all three middleware components, even if `ReversePedalMode=0` or `EnableStalling=0`. Direct/native-only controller setups are not covered by this release's setup procedure. RealManual cannot itself prevent directly bound analog axes from reaching NFSMW, and the F21 engine-off gate is necessary for full analog inhibition in **either reverse mode**.
 
 Use a compatible official Gremlin R16.2 build and vJoy driver. The supplied modules target the R16.2 `gremlin.user_script`, DILL, calibration and mode APIs; newer versions or different Gremlin forks are not automatically guaranteed compatible. They also use `win32api` from the Gremlin runtime. Do not run the modules through a standalone Python interpreter or install an unrelated package named `dill` to replace Gremlin's native backend. For driver/runtime installation issues, consult the [Gremlin installation guide](https://whitemagic.github.io/JoystickGremlin/introduction/installation.html).
 
@@ -90,7 +90,7 @@ HidHide and vJoy do not require their configuration windows to remain open. **Gr
 
 ### 4. Install Joystick Gremlin
 
-Install [Joystick Gremlin](https://whitemagic.github.io/JoystickGremlin/) in a compatible version (R16.2 was used for development). Use its **Input Viewer** to confirm your physical device's axes and buttons and the virtual vJoy outputs. The included XML profiles are hardware-mapping templates with **no Python module attached**. **Copy the supplied XML files from `RealManual/Gremlin/Profiles/` into the same directory as the Joystick Gremlin installation** (beside its executable). Open the appropriate template, verify or reassign its physical devices, then attach and configure the matching Python module from your local `RealManual/Gremlin/` folder as described below. No manual XML path editing is required for the supplied templates.
+Install [Joystick Gremlin](https://whitemagic.github.io/JoystickGremlin/) in a compatible version (R16.2 was used for development). Use its **Input Viewer** to confirm your physical device's axes and buttons and the virtual vJoy outputs. The included XML profiles are hardware-mapping templates with **no Python module attached**. **Copy the supplied XML files from `scripts/Gremlin/Profiles/` into the same directory as the Joystick Gremlin installation** (beside its executable). Open the appropriate template, verify or reassign its physical devices, then attach and configure the matching Python module from your local `scripts/Gremlin/` folder as described below. No manual XML path editing is required for the supplied templates.
 
 Do not run two Gremlin profiles/feeders that write to the same vJoy device. The active Python module must be the **only** writer to its vJoy Y axis, Z axis and Button 30. Ordinary Gremlin mappings may own X and other buttons/hats; do not add a second response-curve/remap action to the scripted driving axes.
 
@@ -99,27 +99,26 @@ Do not run two Gremlin profiles/feeders that write to the same vJoy device. The 
 ## Installation and included files
 
 1. Install all required software listed above, including HidHide, vJoy and Joystick Gremlin.
-2. Install a compatible ASI loader. Download `RealManual-v1.4.0.zip` from the [RealManual v1.4.0 release](https://github.com/Eradinelle/RealManual/releases/tag/v1.4.0), not GitHub's automatically generated source archives. The release ZIP includes the tested-compatible MW2005-HShifter v1.2 ASI. With the game closed, merge the ZIP's `scripts/` directory into the NFSMW installation directory, preserving its contents. Replace an older copy of `MW2005-HShifter.asi` if present and ensure the ASI loads exactly once. Keep the included README, changelog and license notices with the distribution. If installing from source instead, obtain the ASI from the [maintained fork's v1.2 release](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2) and place it directly in the game's `scripts/` directory.
-3. Confirm the `RealManual/` folder is inside NFSMW's `scripts/` directory, alongside `MW2005-HShifter.asi`. Keep `RealManual.ahk` and `RealManual.ini` together at the root of the `RealManual/` folder, and preserve the `Gremlin/`, `Gremlin/Profiles/` and `Utility/` subdirectories. If installing from the GitHub source repository instead of a packaged release, copy the contents of the repository's `scripts/` directory into the game's `scripts/RealManual/` directory, retaining the same internal structure. Copy the two XML templates from `RealManual/Gremlin/Profiles/` into the Joystick Gremlin installation directory, leaving the original templates in place. After opening the appropriate template in Gremlin, attach its matching Python module from `RealManual/Gremlin/`. Example layout:
+2. Install a compatible ASI loader. Download `RealManual-v1.4.1.zip` from the [RealManual v1.4.1 release](https://github.com/Eradinelle/RealManual/releases/tag/v1.4.1), not GitHub's automatically generated source archives. The release ZIP includes the tested-compatible MW2005-HShifter v1.2 ASI. With the game closed, merge the ZIP's `scripts/` directory into the NFSMW installation directory, preserving its contents. Replace an older copy of `MW2005-HShifter.asi` if present and ensure the ASI loads exactly once. Keep the included README, changelog and license notices with the distribution. If installing from source instead, obtain the ASI from the [maintained fork's v1.2 release](https://github.com/Eradinelle/MW2005-HShifter/releases/tag/HShifter-v1.2) and place it directly in the game's `scripts/` directory.
+3. Confirm that `RealManual.ahk`, `RealManual.ini` and `MW2005-HShifter.asi` are inside NFSMW's `scripts/` directory, and preserve the `Gremlin/`, `Gremlin/Profiles/` and `Utility/` subdirectories. If installing from the GitHub source repository instead of a packaged release, copy the RealManual files and subdirectories from the repository's `scripts/` directory into the game's `scripts/` directory, retaining the same internal structure. Copy the two XML templates from `scripts/Gremlin/Profiles/` into the Joystick Gremlin installation directory, leaving the original templates in place. After opening the appropriate template in Gremlin, attach its matching Python module from `scripts/Gremlin/`. Example layout:
 
    ```text
    Need for Speed Most Wanted/
    └── scripts/
        ├── MW2005-HShifter.asi
-       └── RealManual/
-           ├── RealManual.ahk
-           ├── RealManual.ini
-           ├── Gremlin/
-           │   ├── RealManual_Gremlin_Gamepad.py
-           │   ├── RealManual_Gremlin_SimRig.py
-           │   ├── RealManual_GremlinSignalSetup.ahk
-           │   ├── RealManual_SetHandbrake.ahk
-           │   └── Profiles/
-           │       ├── NFSMW Gamepad.xml
-           │       └── NFSMW SimRig.xml
-           └── Utility/
-               ├── RealManual_DeviceIdentityProbe.ahk
-               └── RealManual_InputDetector.ahk
+       ├── RealManual.ahk
+       ├── RealManual.ini
+       ├── Gremlin/
+       │   ├── RealManual_Gremlin_Gamepad.py
+       │   ├── RealManual_Gremlin_SimRig.py
+       │   ├── RealManual_GremlinSignalSetup.ahk
+       │   └── Profiles/
+       │       ├── NFSMW Gamepad.xml
+       │       └── NFSMW SimRig.xml
+       └── Utility/
+           ├── RealManual_DeviceIdentityProbe.ahk
+           ├── RealManual_InputDetector.ahk
+           └── RealManual_SetHandbrake.ahk
 
    Joystick Gremlin installation/
    ├── Joystick Gremlin executable
@@ -127,7 +126,7 @@ Do not run two Gremlin profiles/feeders that write to the same vJoy device. The 
    └── NFSMW SimRig.xml
    ```
 
-   The recommended location is `NFSMW/scripts/RealManual/`. The `RealManual/` folder can also be located outside the NFSMW installation, provided its internal structure is preserved and the ASI remains in the game's ASI-loading directory. The supplied XML templates contain no attached Python modules. During setup, select the matching Python file from your actual `RealManual/Gremlin/` directory in Gremlin, configure its variables, and save the configured profile locally.
+   This layout matches the release ZIP. The RealManual script, INI and supporting subdirectories can also be kept together in a dedicated `RealManual/` folder inside or outside the game installation, provided the ASI remains in the game's ASI-loading directory. Paths in this guide assume the packaged layout; adjust them if using a different location. The supplied XML templates contain no attached Python modules. During setup, select the matching Python file from your actual `Gremlin/` directory in Gremlin, configure its variables, and save the configured profile locally.
 4. Use the diagnostic utilities to determine your physical bindings, configure the selected Gremlin profile, and edit `RealManual.ini`.
 5. Start the active Gremlin profile, RealManual and NFSMW in the order described under [NFSMW setup](#nfsmw-setup). RealManual monitors the `speed.exe` process and handles gameplay while the game is focused.
 
@@ -137,7 +136,7 @@ Do not run two Gremlin profiles/feeders that write to the same vJoy device. The 
 
 ## Included utility scripts
 
-The device identity probe and input detector are located in `RealManual/Utility/`. The Gremlin signal setup and vJoy handbrake binding helpers are located in `RealManual/Gremlin/`. All paths below refer to the recommended installed `RealManual/` folder.
+The device identity probe, input detector and vJoy handbrake binding helper are located in `scripts/Utility/`. The Gremlin signal setup helper is located in `scripts/Gremlin/`. All paths below refer to the packaged installation layout.
 
 ### RealManual_DeviceIdentityProbe.ahk — identify devices and joystick slots
 
@@ -205,18 +204,18 @@ Two kinds of profile are involved:
 | `NFSMW SimRig.xml` | `RealManual_Gremlin_SimRig.py` | G29-style independent pedals |
 | `NFSMW Gamepad.xml` | `RealManual_Gremlin_Gamepad.py` | DS4-style Gamepad |
 
-**Profile placement:** copy both XML files from `RealManual/Gremlin/Profiles/` into the same folder as the Joystick Gremlin installation, beside its executable. Open the desired XML from there and retain the original templates. Keep the Python modules inside `RealManual/Gremlin/`; they do not need to be copied into Gremlin's installation directory.
+**Profile placement:** copy both XML files from `scripts/Gremlin/Profiles/` into the same folder as the Joystick Gremlin installation, beside its executable. Open the desired XML from there and retain the original templates. Keep the Python modules inside `scripts/Gremlin/`; they do not need to be copied into Gremlin's installation directory.
 
 The supplied XML files contain physical-device mappings but **no attached Python script or saved Python script path**. This allows the template to be opened without first editing a machine-specific Python path. Even identical controller models on another PC can have different DirectInput instance GUIDs, so reassign devices to your own controllers if needed. Attach `RealManual_Gremlin_SimRig.py` for SimRig or `RealManual_Gremlin_Gamepad.py` for Gamepad and configure all nine script variables. Save a local copy of each configured profile.
 
-Once saved with a Python module attached, your configured profile references that local script file. Keep the `RealManual/` folder in a stable location. If you move it or transfer the configured XML to another computer, the saved path may no longer resolve. If the profile still opens, reselect the module through Gremlin; otherwise, reopen the supplied unattached template and configure it again. Retain the original templates for this purpose.
+Once saved with a Python module attached, your configured profile references that local script file. Keep the RealManual files and their supporting directories in a stable location. If you move it or transfer the configured XML to another computer, the saved path may no longer resolve. If the profile still opens, reselect the module through Gremlin; otherwise, reopen the supplied unattached template and configure it again. Retain the original templates for this purpose.
 
 The supplied Gamepad template is intended to contain only Gamepad input mappings. If you add or reuse wheel mappings in a customized Gamepad profile, remove or disable them when using the Gamepad, especially if the wheel remains connected: otherwise two devices may write to the same vJoy X axis and buttons. Keep only the intended controller's mappings active. A new profile created from scratch with the same Python instance and mappings is equally valid.
 
 ### Load and configure the Python instance
 
 1. Open the appropriate XML in Gremlin, with the profile inactive. If the supplied device GUIDs cannot be resolved, reassign the physical device and verify every input mapping in Input Viewer, or build a new local profile with mode **Default**.
-2. Open the profile's user-script/module configuration and add the matching local `.py` file from your `RealManual/Gremlin/` folder (`RealManual_Gremlin_SimRig.py` or `RealManual_Gremlin_Gamepad.py`). Create a single instance of that module. The supplied template has no script attached, so there is no existing Python path to replace. These modules are Gremlin user scripts, not standalone programs.
+2. Open the profile's user-script/module configuration and add the matching local `.py` file from your `scripts/Gremlin/` folder (`RealManual_Gremlin_SimRig.py` or `RealManual_Gremlin_Gamepad.py`). Create a single instance of that module. The supplied template has no script attached, so there is no existing Python path to replace. These modules are Gremlin user scripts, not standalone programs.
 3. Set **Operating mode** to `Default` for the supplied single-mode profile. Select the physical accelerator and brake variables using their actual axis events. Select the vJoy output variables and keyboard signals using the table below. If Gremlin asks for unconfigured variables, complete them before activation.
 4. Set the signal-key variables using `RealManual_GremlinSignalSetup.ahk` if necessary. The configured signal keys must match `[ReversePedalSignals]` in the INI. Save the profile as a local configured copy (for example, `NFSMW SimRig Local.xml` or `NFSMW Gamepad Local.xml`), keeping the supplied unattached template unchanged. Use the configured copy for subsequent gameplay; you do not need to attach the module again each time.
 5. Keep direct Gremlin steering and button/hat mappings only for ordinary game controls. Remove any actions that independently write to Y, Z or Button 30. The XML can contain unused actions in its library; what matters is the actions attached to active inputs and active script instances.
@@ -348,14 +347,14 @@ The driving-key outputs are used for simulation effects and conventional reverse
 
 | Section | Settings and purpose |
 | --- | --- |
-| `[Profile.SimRig.Hotkeys]` | `IgnitionButton`: optional physical ignition shortcut. Without a usable ignition binding, engine simulation is disabled. |
+| `[Profile.SimRig.Hotkeys]` | `IgnitionButton`: optional physical ignition shortcut, independent of `EnableStalling`. Without a usable ignition binding, manual ignition is unavailable and automatic stalling is disabled. |
 | `[Profile.SimRig.Transmission]` | `StartInSequentialMode` (0 H-pattern, 1 sequential); `MaxForwardGear` (5–7, default 6). |
 | `[Profile.SimRig.Clutch]` | `RequireClutch`, `ClutchActsAsNeutral`, optional `ClutchAxis`, `ClutchAxisIncreasesWhenPressed`, `ClutchThreshold` (1–99, default 40). |
 | `[Profile.SimRig.Pedals]` | `UseCombinedPedals`, `CombinedPedalAxis`, `ThrottleAxis`, `BrakeAxis`, `ThrottleAxisIncreasesWhenPressed`, `BrakeAxisIncreasesWhenPressed`, `BrakeActivePercent` (0–100, default 10), `ReversePedalMode`. |
 | `[Profile.SimRig.HPattern]` | `Gear1Button` through `Gear6Button`, `ReverseButton`: all seven positions must be readable and distinct for H-pattern use. Leave blank when no H-shifter is available. |
 | `[Profile.SimRig.Sequential]` | `InvertSequentialShifter`, `SequentialUpshiftButton`, `SequentialDownshiftButton`, `PaddleUpshiftButton`, `PaddleDownshiftButton`, plus brake-hold recovery settings below. |
 | `[Profile.SimRig.Handbrake]` | Optional `HandbrakeAxis`, `HandbrakeAxisIncreasesWhenPulled`, `HandbrakeThreshold` (1–99, default 20), `EnableShifterHandbrake`, `ShifterHandbrakeButton`. |
-| `[Profile.SimRig.Stalling]` | Engine simulation and threshold settings below. |
+| `[Profile.SimRig.Stalling]` | Automatic stalling and ignition threshold settings below. |
 | `[Profile.SimRig.ReverseAssist]` | `EnableReverseAssist`, `EngageBrakePercent` (0–100, default 20). Conventional reverse only, with usable clutch telemetry. |
 
 Example independent-pedal mapping (matches the supplied INI's example hardware):
@@ -403,7 +402,7 @@ The supplied H-pattern mapping is six forward positions plus reverse. The sevent
 | `[Profile.Gamepad.AxisCalibration]` | `<Action>Released` and `<Action>Pressed` for each analog source (0–100, distinct endpoints). |
 | `[Profile.Gamepad.Activation]` | `AnalogActivationPercent`, `AnalogReleasePercent`, `AnalogHandbrakeActivationPercent`, `AnalogHandbrakeReleasePercent` (0–100; activation must exceed release). |
 | `[Profile.Gamepad.Sequential]` | Brake-hold recovery settings below. |
-| `[Profile.Gamepad.Stalling]` | Engine simulation settings below; `BrakeActivePercent` (0–100, default 10) also lives here for Gamepad. |
+| `[Profile.Gamepad.Stalling]` | Automatic stalling and ignition settings below; `BrakeActivePercent` (0–100, default 10) also lives here for Gamepad. |
 
 Example Gamepad action bindings and axis calibration:
 
@@ -447,17 +446,17 @@ The following settings are independently configurable in both profiles' correspo
 | Sequential / `EnableBrakeHoldGearReset` | Sustained braking selects first in sequential mode; ignored in reverse-pedal mode | 0/1; SimRig 1, Gamepad 0 |
 | Sequential / `BrakeHoldResetMs` | Required duration above hard-braking threshold | 100–10000 ms / 2000 |
 | Sequential / `BrakeResetPercent` | Normalized brake actuation must exceed this threshold | 0–100 / 40 |
-| Stalling / `EnableStalling` | Enables simulated engine shutoff/restart and eligible automatic stalls | 0/1 / 0 |
+| Stalling / `EnableStalling` | Enables eligible automatic stalls only; manual ignition is independent | 0/1 / 0 |
 | Stalling / `ClutchReleaseThreshold` | Minimum clutch-release percentage for stall evaluation | 1–99 / 60 |
 | Stalling / `ThrottleThreshold` | Minimum driving actuation to avoid first/reverse stalling | 0–100 / 15 |
-| Stalling / `RestartClutchThreshold` | Maximum clutch-release percentage for ignition restart when clutch required | 0–99 / 15 |
+| Stalling / `RestartClutchThreshold` | Maximum clutch-release percentage for ignition restart when either clutch feature is enabled | 0–99 / 15 |
 | Stalling / `ThrottleBlipMs` | Duration of ignition/stall effects | 1–2000 ms / 500 |
 | Stalling / `NoInputStallDelayMs` | Delay after qualified low-driving-input condition | 0–1500 ms / 700 |
 | Stalling / `BrakeResetStallGraceMs` | Stall protection after brake release following brake-hold recovery | 0–1000 ms / 100 |
 
-For predictable thresholds, keep `RestartClutchThreshold` at or below `ClutchThreshold`, `ClutchReleaseThreshold` above it, and conventional `BrakeResetPercent` / `EngageBrakePercent` above `BrakeActivePercent`.
+For predictable thresholds, keep `RestartClutchThreshold` at or below `ClutchThreshold` when ignition and either clutch feature are available, `ClutchReleaseThreshold` above `ClutchThreshold` when automatic stalling is used, and conventional `BrakeResetPercent` / `EngageBrakePercent` above `BrakeActivePercent`.
 
-The supplied INI enables both `ReversePedalMode` and `EnableStalling`; it is intended for the scripted setup. If you choose conventional reverse, set `ReversePedalMode=0` for that profile. If no verified pedal gate is available, also disable `EnableStalling`. `EnableBrakeHoldGearReset` and SimRig `EnableReverseAssist` may be configured as 1 but are effectively disabled in accelerator-controlled reverse.
+The supplied INI enables both `ReversePedalMode` and `EnableStalling`; it is intended for the scripted setup. If you choose conventional reverse, set `ReversePedalMode=0` for that profile. The F21 pedal gate must work for both manual shutdown and automatic stalls, regardless of reverse mode. If inhibition cannot be verified, stop gameplay and correct the middleware configuration; disabling `EnableStalling` alone does not disable manual ignition. To disable engine simulation entirely, leave the active profile’s ignition binding blank and set `EnableStalling=0`. `EnableBrakeHoldGearReset` and SimRig `EnableReverseAssist` may be configured as 1 but are effectively disabled in accelerator-controlled reverse.
 
 ### Optional hardware and effective capabilities
 
@@ -465,12 +464,12 @@ RealManual disables unusable optional bindings and reports the effective configu
 
 | Hardware or binding unavailable | Effective behavior |
 | --- | --- |
-| Clutch | Both clutch features and conventional reverse assist disabled; automatic clutch-related stalling unavailable. |
+| Clutch | Both clutch features and conventional reverse assist disabled; automatic clutch-related stalling unavailable. Manual ignition remains available with a usable ignition binding and does not require clutch actuation for restart. |
 | External handbrake / Gamepad handbrake | Optional manual handbrake input disabled. Engine-off forced braking still uses `HandbrakeKey`. |
 | Incomplete H-pattern | H-pattern disabled; falls back to sequential if a valid pair exists. |
 | Incomplete lever or paddle pair | That pair is disabled; the other valid pair may still support sequential mode. |
 | Shifter handbrake conflict | Disabled if it would suppress the only shift pair. |
-| Ignition | Engine simulation disabled to avoid an unrecoverable off-state. |
+| Ignition | Manual ignition unavailable; automatic stalling disabled to avoid an unrecoverable off-state. |
 | Required primary controller / driving inputs / all shift paths | Profile rejected if necessary inputs are unavailable. |
 
 A driver may advertise a shifter/accessory button even when that accessory is not physically attached. A reported capability is not a substitute for pressing each control during setup. Leave unused bindings blank. For a clutchless rig, explicitly configure `RequireClutch=0` and `ClutchActsAsNeutral=0`.
@@ -547,7 +546,7 @@ These are the bindings shipped in the supplied INI. Hotkeys support AutoHotkey m
 | F5 | `ToggleClutchRequiredButton` | Toggle clutch requirement |
 | Shift+F5 | `ToggleClutchNeutralButton` | Toggle clutch-to-neutral |
 | F6 | `ToggleShifterHandbrakeButton` | Toggle optional SimRig sequential shifter handbrake |
-| F7 | `ToggleStallingButton` | Toggle engine simulation |
+| F7 | `ToggleStallingButton` | Toggle automatic stalling only; ignition and the current engine state are unaffected |
 | Wheel button 24 (example) | SimRig `IgnitionButton` | Engine shutoff/restart |
 | Right stick up (example) | Gamepad `IgnitionSource` | Engine shutoff/restart |
 | F8 | `StopwatchButton` | Start/pause stopwatch |
@@ -604,7 +603,7 @@ In conventional reverse mode, enable `EnableBrakeHoldGearReset` to select first 
 
 ### Stalling and engine-off simulation
 
-`EnableStalling=1` enables manual ignition shutoff/restart and automatic clutch-related stalling when at least one clutch feature is available. RealManual uses first/reverse engagement, clutch-release percentage and normalized driving input. It does not read vehicle speed, RPM, engine torque or actual gearbox memory.
+`EnableStalling=1` enables automatic clutch-related stalling when a usable ignition input and at least one active clutch feature are available. Manual ignition shutoff/restart is independent of this setting and is available whenever the active profile has a usable ignition binding. F7 toggles automatic stalling only; an engine that is already off remains off, with pedal inhibition and engine-off braking intact. RealManual uses first/reverse engagement, clutch-release percentage and normalized driving input for stall detection. It does not read vehicle speed, RPM, engine torque or actual gearbox memory.
 
 - A completed clutch cycle in first or reverse can trigger an immediate stall when the clutch is released without sufficient driving input. With clutch required but clutch-neutral disabled, the script can recognize a clutch cycle without sending neutral.
 - Delayed stalling requires a qualified engagement and adequate prior driving input before the low-input timer starts. It is not an unconditional timer that starts at every neutral or first-gear selection. Startup and brake-reset protection suppress inappropriate stalls.
@@ -625,19 +624,21 @@ RealManual always handles its configured regular physical handbrake source(s) by
 | Off | Non-neutral | Forced handbrake to simulate an engaged drivetrain |
 | Off | Gear-output/pedal-gate uncertainty | Forced handbrake while the relevant state is uncertain |
 
-While the engine is off, a fresh pull of either configured regular handbrake input toggles the parking-brake latch; release to rearm before toggling again. The latch remains independent of the forced in-gear brake, so moving to neutral releases forced braking but does not clear a manually latched parking brake. A successful ignition restart clears the latch and requires a held handbrake input to be released before it can apply normal braking again. Reset or disabling engine simulation also clears engine-off parking state. The reverse-specific Gremlin Button 30 is separate and is released while F21 is active.
+While the engine is off, a fresh pull of either configured regular handbrake input toggles the parking-brake latch; release to rearm before toggling again. The latch remains independent of the forced in-gear brake, so moving to neutral releases forced braking but does not clear a manually latched parking brake. A successful ignition restart clears the latch and requires a held handbrake input to be released before it can apply normal braking again. F2 reset also clears engine-off parking state. Toggling automatic stalling does not clear the parking-brake latch or restart the engine. The reverse-specific Gremlin Button 30 is separate and is released while F21 is active.
 
 ### Ignition and restart
 
-Press the configured ignition control to shut the simulated engine off, or restart it if already off. Restart requires the correct state and valid input:
+Press the configured ignition control (`IgnitionButton` for SimRig or `IgnitionSource` for Gamepad) to shut the simulated engine off, or restart it if already off. Manual shutdown does not require clutch actuation or physical neutral, and ignition works with `EnableStalling=0` or `1`. Restart requires the correct state and valid input:
 
 | Condition | H-pattern | Sequential (SimRig or Gamepad) |
 | --- | --- | --- |
 | Physical shifter neutral | Required and rechecked after ignition effect | Not required |
 | Prior selected gear neutral | Not sufficient without physical neutral | Not required |
-| Clutch fully pressed according to `RestartClutchThreshold` | Required if `RequireClutch=1` | Required if `RequireClutch=1` |
+| Clutch fully pressed according to `RestartClutchThreshold` | Required if `RequireClutch=1` or `ClutchActsAsNeutral=1` | Required if `RequireClutch=1` or `ClutchActsAsNeutral=1` |
 | Physical driving pedals released | Not required | Not required |
 | Final gear | Neutral | Neutral |
+
+When both clutch features are disabled, restart does not require clutch actuation. This applies to both controller profiles and either stalling setting.
 
 RealManual first establishes neutral, attempts the simulated ignition throttle blip, restores Default reverse routing, and releases F21 before committing the engine-running state. If the required steps fail, the engine remains off. A successful restart discards stale deferred gear destinations; release the shift controls to rearm. F2 can deliberately reset both engine and transmission to first when synchronization is necessary.
 
@@ -666,12 +667,12 @@ The AHK implementation is arranged into 31 numbered sections with a top-of-file 
 - Check `ActiveProfile`, `AutoEnumerateDevices` and the real hardware IDs/slots with the identity probe. Auto mode selects the sole resolved primary device regardless of the preference; if both are present, it uses the preference.
 - Distinguish the physical Gamepad from the game-facing vJoy device. RealManual must read the source device with the clutch and shifter inputs, not vJoy's synthesized driving axes.
 - Confirm the actual AutoHotkey executable is allowlisted in HidHide. An ordinary `joy.cpl` may intentionally show different devices from the allowlisted tools.
-- Check the startup report and validation log for missing/ambiguous IDs, missing required inputs, invalid threshold relationships, disabled optional features and hotkey conflicts. Blank unused bindings rather than assigning nonexistent controls.
-- If the game is running but profile switching fails, release the outgoing clutch and complete pending shifts; switch with the game closed if needed. A relocated or unreadable controller is not treated as released. Restart an off engine before switching to a profile that disables engine simulation.
+- Check the startup report and validation log for missing/ambiguous IDs, missing required inputs, invalid threshold relationships, disabled optional features and hotkey conflicts. An absent inactive primary controller is informational; ambiguous hardware matches and actual binding failures still require attention. Keyboard shortcuts (including modifier combinations such as Ctrl+F3) are checked in Hotkey Validation, while Hardware Detection checks joystick capabilities and individually polled physical inputs. The profile report lists stalling and ignition availability separately. Blank unused bindings rather than assigning nonexistent controls.
+- If the game is running but profile switching fails, release the outgoing clutch and complete pending shifts; switch with the game closed if needed. A relocated or unreadable controller is not treated as released. An off engine can be carried across a profile switch only if the destination has a usable ignition binding, regardless of its automatic stalling setting. Otherwise, restart before switching.
 
 ### Gremlin cannot load the included XML or Python script
 
-Copy the XML from `RealManual/Gremlin/Profiles/` to the directory beside the Joystick Gremlin executable and open the supplied unattached template. There should be no saved Python path to repair in that template. Reassign physical devices if necessary, attach the matching local Python module from `RealManual/Gremlin/` and configure its nine variables as described under [Included Gremlin profile templates](#included-gremlin-profile-templates). Select Default mode and use the compatible R16.2 environment with its bundled DILL, calibration, mode, `gremlin.user_script` and `win32api` APIs. If a previously configured local copy no longer opens after moving the Python files, reopen the unattached template and configure a new local copy. If an imported template cannot resolve your controller, recreate it using the mapping tables rather than blindly editing GUIDs.
+Copy the XML from `scripts/Gremlin/Profiles/` to the directory beside the Joystick Gremlin executable and open the supplied unattached template. There should be no saved Python path to repair in that template. Reassign physical devices if necessary, attach the matching local Python module from `scripts/Gremlin/` and configure its nine variables as described under [Included Gremlin profile templates](#included-gremlin-profile-templates). Select Default mode and use the compatible R16.2 environment with its bundled DILL, calibration, mode, `gremlin.user_script` and `win32api` APIs. If a previously configured local copy no longer opens after moving the Python files, reopen the unattached template and configure a new local copy. If an imported template cannot resolve your controller, recreate it using the mapping tables rather than blindly editing GUIDs.
 
 ### NFSMW selects the wrong device or scrolls/accelerates at rest
 
@@ -693,7 +694,7 @@ Check that `ReversePedalMode` matches your intended routing, the active Python m
 
 ### Stalling or ignition is unexpectedly unavailable
 
-Automatic stalling requires a participating clutch feature; engine simulation also needs a valid ignition input. Check normalized clutch release (0 fully depressed, 100 released), `ClutchThreshold`, `ClutchReleaseThreshold`, `RestartClutchThreshold` and the relevant driving threshold. Delayed low-input stalls require qualified driving input first. Brake-hold recovery grants temporary stall immunity. Sequential restart can begin from any gear; H-pattern restart requires the real shifter to be neutral, not merely a tracked neutral. If the script remains off after an interrupted restart, release controls, return to neutral where required and retry; use F2 as a deliberate reset if needed.
+Automatic stalling requires `EnableStalling=1`, a participating clutch feature and a usable ignition input. Manual ignition requires a usable `IgnitionButton` or `IgnitionSource`, not automatic stalling. Check the separate Stalling and Ignition entries in the startup log. If the engine is off, F7 does not restart it. Restart requires clutch actuation if either clutch feature is active; neither feature active means no clutch requirement. Check normalized clutch release (0 fully depressed, 100 released), `ClutchThreshold`, `ClutchReleaseThreshold`, `RestartClutchThreshold` and the relevant driving threshold. Delayed low-input stalls require qualified driving input first. Brake-hold recovery grants temporary stall immunity. Sequential restart can begin from any gear; H-pattern restart requires the real shifter to be neutral, not merely a tracked neutral. If the script remains off after an interrupted restart, release controls, return to neutral where required and retry; use F2 as a deliberate reset if needed.
 
 ### Statistics or overlays are missing
 

@@ -2,6 +2,20 @@
 
 All notable changes to RealManual are documented in this file.
 
+## [1.4.1] - 2026-12-17
+
+### Fixed
+
+- Corrected false hardware-detection warnings for registered keyboard shortcuts, including Ctrl/Shift-modified hotkeys such as `^F3` and `+F5`. Keyboard shortcut validation is handled by hotkey registration; joystick bindings retain capability checks, and individually polled keyboard inputs retain physical input-state checks.
+- Classified an absent inactive primary controller as informational in the profile report instead of a configuration warning. Invalid or ambiguous hardware resolution remains diagnosable.
+- Decoupled manual ignition from automatic engine stalling for both SimRig and Gamepad. A usable ignition binding permits shutdown and restart even when `EnableStalling=0`; Gamepad ignition remains polled and retains its release-to-rearm behavior.
+- Corrected ignition restart eligibility to require the clutch when either `RequireClutch` or `ClutchActsAsNeutral` is enabled. Restart uses `RestartClutchThreshold`; neither clutch feature active means no clutch requirement. H-pattern still requires readable physical neutral, while sequential restart does not require a prior neutral selection.
+- Corrected F7 (`ToggleStallingButton`) so it controls automatic stalling without automatically restarting an off engine or clearing its pedal inhibition and parking-brake state.
+- Corrected engine-off profile-switch eligibility to depend on a usable destination ignition binding rather than the destination's automatic stalling setting, preserving the off state across eligible switches.
+- Separated ignition availability from automatic stalling in the startup profile report, and applied ignition threshold validation independently of automatic stalling where relevant.
+
+---
+
 ## [1.4.0] - 2026-12-05
 
 ### Highlights
